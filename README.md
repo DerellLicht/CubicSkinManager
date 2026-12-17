@@ -14,5 +14,8 @@ options:
 -h = shows help (default, if no options specified)
 ```
 
+[Project page](https://github.com/DerellLicht/CubicSkinManager)
+
+
 
 

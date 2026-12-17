@@ -176,6 +176,8 @@ int main() // NOLINT
 // static std::wstring file_spec(L"");
 static std::wstring file_spec ;
 
+//  Most likely we don't actually need all three of these fields,
+//  I just created them here in order to get command-line parsing done
 // NOLINTBEGIN(clang-diagnostic-unused-but-set-global)
 static bool gen_png_files = false ;       // -p
 static bool gen_stale_png_files = false ; // -s

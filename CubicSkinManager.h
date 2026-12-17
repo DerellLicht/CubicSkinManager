@@ -1,14 +1,11 @@
 //**********************************************************************************
-//  Copyright (c) 2025 Derell Licht
-//  media_list.cpp - list info about various media files
+//  Copyright (c) 2026 Derell Licht
+//  CubicSkinManager - program to manage CubicAdventurer theme files (skins)
 //**********************************************************************************
 
 #include <memory> //  required for unique_ptr
 
 #define  MAX_EXT_SIZE   8
-
-//lint -esym(759, total_ptime)  header declaration for symbol could be moved from header to module
-extern double total_ptime ;
 
 //lint -esym(552, base_len)   Symbol not accessed
 //lint -esym(759, base_len)   header declaration for symbol could be moved from header to module

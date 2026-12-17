@@ -1,7 +1,6 @@
 //**********************************************************************************
-//  Copyright (c) 1998-2026 Daniel D. Miller                       
-//  ext_lookup - file extension lookup
-//  This file contains the extension-lookup and vectoring table and function.
+//  Copyright (c) 2026 Derell Licht
+//  file_handler - handle input files
 //**********************************************************************************
 
 #undef __STRICT_ANSI__
@@ -21,10 +20,7 @@
 #include "common.h"
 #include "commonw.h"
 #include "conio_min.h"
-#include "media_list.h"
-#include "file_fmts.h"
-
-
+#include "CubicSkinManager.h"
 
 //************************************************************************
 //lint -esym(759, print_media_info) header declaration for symbol could be moved from header to module

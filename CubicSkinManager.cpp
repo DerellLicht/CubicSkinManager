@@ -1,6 +1,6 @@
 //**********************************************************************************
 //  Copyright (c) 2026 Derell Licht
-//  media_list.cpp - list info about various media files
+//  CubicSkinManager - program to manage CubicAdventurer theme files (skins)
 //**********************************************************************************
 
 #include <windows.h>
@@ -11,7 +11,7 @@
 
 #include "common.h"
 #include "conio_min.h"
-#include "media_list.h"
+#include "CubicSkinManager.h"
 #include "qualify.h"
 #include "version.h"
 
@@ -24,8 +24,6 @@ static TCHAR const * const Version = _T("CubicSkinManager, Version " VER_NUMBER 
 //lint -e765  external '_CRT_glob' could be made static
 //lint -e714  Symbol '_CRT_glob' not referenced
 int _CRT_glob = 0 ;
-
-double total_ptime = 0.0 ;
 
 // lint -esym(534, FindClose)  // Ignoring return value of function
 //lint -esym(818, filespec, argv)  //could be declared as pointing to const

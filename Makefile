@@ -89,15 +89,11 @@ $(BIN): $(OBJS)
 
 # DO NOT DELETE
 
-media_list.o: der_libs/common.h der_libs/conio_min.h media_list.h
-media_list.o: der_libs/qualify.h
-ext_lookup.o: der_libs/common.h der_libs/commonw.h der_libs/conio_min.h
-ext_lookup.o: media_list.h file_fmts.h
-file_fmts.o: der_libs/common.h der_libs/commonw.h der_libs/conio_min.h
-file_fmts.o: media_list.h file_fmts.h
+CubicSkinManager.o: der_libs/common.h der_libs/conio_min.h CubicSkinManager.h
+CubicSkinManager.o: der_libs/qualify.h
+file_handler.o: der_libs/common.h der_libs/commonw.h der_libs/conio_min.h
+file_handler.o: CubicSkinManager.h
 der_libs/conio_min.o: der_libs/common.h der_libs/conio_min.h
 der_libs/common_funcs.o: der_libs/common.h
 der_libs/common_win.o: der_libs/common.h der_libs/commonw.h
 der_libs/qualify.o: der_libs/common.h der_libs/qualify.h
-MediaInfoDll.o: MediaInfoDLL.h der_libs/common.h der_libs/commonw.h
-MediaInfoDll.o: der_libs/conio_min.h media_list.h file_fmts.h

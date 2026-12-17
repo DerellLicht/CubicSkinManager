@@ -4,18 +4,16 @@ USE_DEBUG = NO
 USE_64BIT = NO
 USE_UNICODE = YES
 USE_CLANG = NO
-USE_CYGWIN = NO
+USE_CYGWIN = YES
 
 include der_libs\tool_select.mak
 include der_libs\release.mak
 
 ifeq ($(USE_DEBUG),YES)
 CFLAGS = -Wall -g -c
-CxxFLAGS = -Wall -g -c
 LFLAGS = -g
 else
 CFLAGS = -Wall -O3 -c
-CxxFLAGS = -Wall -O3 -c
 LFLAGS = -s -O3
 endif
 CFLAGS += -Weffc++
@@ -23,7 +21,6 @@ CFLAGS += -Wno-write-strings
 
 ifeq ($(USE_UNICODE),YES)
 CFLAGS += -DUNICODE -D_UNICODE
-CxxFLAGS += -DUNICODE -D_UNICODE
 LiFLAGS += -dUNICODE -d_UNICODE
 LFLAGS += -dUNICODE -d_UNICODE
 endif
@@ -33,7 +30,6 @@ CFLAGS += -DUSING_CLANG
 endif
 LiFLAGS += -Ider_libs
 CFLAGS += -Ider_libs
-CxxFLAGS += -Ider_libs
 IFLAGS += -Ider_libs
 
 ifeq ($(USE_STATIC),YES)
@@ -42,19 +38,17 @@ endif
 # This is required for *some* versions of makedepend
 IFLAGS += -DNOMAKEDEPEND
 
-CPPSRC=media_list.cpp ext_lookup.cpp file_fmts.cpp \
+CPPSRC=CubicSkinManager.cpp file_handler.cpp \
 der_libs/conio_min.cpp \
 der_libs/common_funcs.cpp \
 der_libs/common_win.cpp \
 der_libs/qualify.cpp 
 
-CXXSRC=MediaInfoDll.cxx
+#LIBS=-lshlwapi -lgdi32 -lcomdlg32
 
-LIBS=-lshlwapi -lgdi32 -lcomdlg32
+OBJS = $(CPPSRC:.cpp=.o)
 
-OBJS = $(CPPSRC:.cpp=.o)  $(CXXSRC:.cxx=.o) 
-
-BASE := MediaList
+BASE := CubicSkinManager
 BIN = $(BASE).exe
 
 DIST_ZIP := $(BASE)V$(VERSION).zip
@@ -66,9 +60,6 @@ DIST_ZIP := $(BASE)V$(VERSION).zip
 %.o: %.cpp
 	$(TOOLS)/$(GNAME) $(CFLAGS) $< -o $@
 
-%.o: %.cxx
-	$(TOOLS)/$(GNAME) $(CxxFLAGS) $< -o $@
-
 all: $(BIN)
 
 clean:
@@ -76,10 +67,10 @@ clean:
 
 dist:
 	rm -f *.zip
-	zip $(DIST_ZIP) $(BIN) Readme.md MediaInfo.dll CHANGELOG.md
+	zip $(DIST_ZIP) $(BIN) Readme.md CHANGELOG.md
 
 wc:
-	wc -l $(CPPSRC) $(CXXSRC)
+	wc -l $(CPPSRC)
 
 cppc:
 	cmd /C "cppcheck --project=compile_commands.json --check-level=exhaustive --enable=all --std=c++14 --suppressions-list=./.suppress.cppcheck"
@@ -90,11 +81,8 @@ check:
 clint:
 	cmd /C "python ..\ClaudeLint.py --exclude der_libs"
 
-cstale:
-	cmd /C "python ..\check_compile_commands_stale.py"
-
 depend: 
-	makedepend $(IFLAGS) $(CPPSRC) $(CXXSRC)
+	makedepend $(IFLAGS) $(CPPSRC) 
 
 $(BIN): $(OBJS)
 	$(TOOLS)/$(GNAME) $(OBJS) $(LFLAGS) -o $(BIN) $(LIBS) 

@@ -1,5 +1,5 @@
 //**********************************************************************************
-//  Copyright (c) 1998-2025 Derell Licht
+//  Copyright (c) 2026 Derell Licht
 //  media_list.cpp - list info about various media files
 //**********************************************************************************
 
@@ -13,10 +13,11 @@
 #include "conio_min.h"
 #include "media_list.h"
 #include "qualify.h"
+#include "version.h"
 
-#define  VER_NUMBER "1.03"
+// #define  VER_NUMBER "1.00"
 
-static TCHAR const * const Version = _T("MediaList, Version " VER_NUMBER ) ;   //lint !e707
+static TCHAR const * const Version = _T("CubicSkinManager, Version " VER_NUMBER ) ;   //lint !e707
 
 //  per Jason Hood, this turns off MinGW's command-line expansion, 
 //  so we can handle wildcards like we want to.                    
@@ -112,6 +113,22 @@ int read_files(TCHAR *filespec)
 
    FindClose (handle);
    return 0;
+}
+
+//********************************************************************************
+static void usage()
+{
+   console->dputsf(L"Optionally converts .3dc files to .skn files,\n");
+   console->dputsf(L"then generates .png preview files from .skn files as required\n");
+   console->dputsf(L"\n");
+   console->dputsf(L"Usage: CubicSkinManager [options]\n");
+   console->dputsf(L"options:\n");
+   console->dputsf(L"-p = Make each missing .png\n");
+   console->dputsf(L"-s = also remakes pictures more than 2 seconds older than their .skn; (forces -p)\n");
+   console->dputsf(L"-f = remakes all (forces -p, clears -s)\n");
+   console->dputsf(L"-h = shows help (default, if no options specified)\n");
+
+   console->dputsf(L"\n");
 }
 
 //********************************************************************************
@@ -212,31 +229,19 @@ int wmain(int argc, wchar_t * argv[])
    result = read_files((TCHAR *)file_spec.c_str());
    if (result < 0) {
       console->dputsf(_T("filespec: %s, %s\n"), file_spec.c_str(), strerror(-result));
+      return 1 ;
    }
-   else {
-      console->dputsf(_T("filespec: %s, fcount: %u\n"), file_spec.c_str(), filecount);
-      if (filecount > 0) {
-         console->dputsf(L"\n");
-         for(auto &file : flist)
-         {
-            // use_struct(file);
-            print_media_info(file);
-         }
-      }  //lint !e681 !e42 !e529
-      
-      //  see if there is any special results to display
-      TCHAR timestr[80] ;
-      if (total_ptime > 0x01) {
-         if (total_ptime < 60.0) {
-            _stprintf(timestr, _T("%.2f seconds     "), total_ptime) ;  //lint !e592
-         } else {
-            total_ptime /= 60.0 ;
-            _stprintf(timestr, _T("%.2f minutes     "), total_ptime) ;  //lint !e592
-         }
-         console->dputsf(_T("\ntotal playing time: %s\n"), timestr) ;
-      }
+   console->dputsf(_T("filespec: %s, fcount: %u\n"), file_spec.c_str(), filecount);
+   if (filecount > 0) {
       console->dputsf(L"\n");
-   }
+      for(auto &file : flist)
+      {
+         // use_struct(file);
+         print_media_info(file);
+      }
+   }  //lint !e681 !e42 !e529
+   
+   console->dputsf(L"\n");
    return 0;
 }
 

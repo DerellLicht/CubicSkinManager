@@ -89,14 +89,14 @@ dist:
 wc:
 	wc -l $(CPPSRC)
 
-cppc:
-	cmd /C "cppcheck --project=compile_commands.json --check-level=exhaustive --enable=all --std=c++14 --suppressions-list=./.suppress.cppcheck"
+clint:
+	cmd /C "python ..\ClaudeLint.py --exclude der_libs"
 
 check:
 	cmd /C "d:\llvm\bin\clang-tidy.exe $(CPPSRC)"
 
-clint:
-	cmd /C "python ..\ClaudeLint.py --exclude der_libs"
+cppc:
+	cmd /C "cppcheck --project=compile_commands.json --check-level=exhaustive --enable=all --std=c++14 --suppressions-list=./.suppress.cppcheck"
 
 depend: 
 	makedepend $(IFLAGS) $(CPPSRC) 

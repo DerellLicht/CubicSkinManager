@@ -1,0 +1,11 @@
+# ClaudeLint suppression file
+# One entry per line: path/relative/to/project:line
+# '#' starts a comment (full-line or trailing).
+#
+# Example (uncomment and edit to suppress a real finding):
+# der_libs/common.h:101  # SomeStruct::some_field
+
+D:\SourceCode\Git\CubicSkinManager\CubicSkinManager.h:32  # unused field 'ffdata::attrib'
+D:\SourceCode\Git\CubicSkinManager\CubicSkinManager.h:33  # unused field 'ffdata::ft'
+D:\SourceCode\Git\CubicSkinManager\CubicSkinManager.h:34  # unused field 'ffdata::fsize'
+D:\SourceCode\Git\CubicSkinManager\CubicSkinManager.h:36  # unused field 'ffdata::dirflag'

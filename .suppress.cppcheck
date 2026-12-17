@@ -1,0 +1,12 @@
+unreadVariable:CubicSkinManager.cpp:76
+uninitMemberVarNoCtor:der_libs\commonw.h:18
+uninitMemberVarNoCtor:der_libs\commonw.h:19
+uninitMemberVarNoCtor:der_libs\commonw.h:20
+uninitMemberVarNoCtor:der_libs\commonw.h:21
+
+
+unusedFunction
+missingIncludeSystem
+nullPointerRedundantCheck
+cstyleCast
+unknownMacro

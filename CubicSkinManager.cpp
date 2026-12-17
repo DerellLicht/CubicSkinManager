@@ -4,7 +4,7 @@
 //**********************************************************************************
 
 #include <windows.h>
-#include <cstdio>
+#include <stdio.h>
 #include <string>
 #include <vector>
 #include <tchar.h>
@@ -59,7 +59,7 @@ dirflag(sdirflag)
 {}
 
 //**********************************************************************************
-int read_files(TCHAR *filespec)
+int read_files(TCHAR const *filespec)
 {
    WIN32_FIND_DATA fdata ; //  long-filename file struct
 
@@ -69,7 +69,7 @@ int read_files(TCHAR *filespec)
    // handle = FindFirstFileEx(target[i], FindExInfoStandard, &fdata, 
    //                      FindExSearchNameMatch, NULL, 0) ;
    if (handle == INVALID_HANDLE_VALUE) {
-      return -errno;
+      return -static_cast<int>(GetLastError());
    }
 
    //  loop on find_next
@@ -176,9 +176,11 @@ int main() // NOLINT
 // static std::wstring file_spec(L"");
 static std::wstring file_spec ;
 
+// NOLINTBEGIN(clang-diagnostic-unused-but-set-global)
 static bool gen_png_files = false ;       // -p
 static bool gen_stale_png_files = false ; // -s
 static bool gen_all_png_files = false ;   // -f
+// NOLINTEND(clang-diagnostic-unused-but-set-global)
 
 int wmain(int argc, wchar_t * argv[])
 {
@@ -249,9 +251,11 @@ int wmain(int argc, wchar_t * argv[])
    base_len = _tcslen(base_path) ;
    // printf("base path: %s\n", base_path);
 
-   result = read_files((TCHAR *)file_spec.c_str());
+   result = read_files(file_spec.c_str());
    if (result < 0) {
-      console->dputsf(_T("filespec: %s, %s\n"), file_spec.c_str(), strerror(-result));
+      console->dputsf(_T("filespec: %s, %s\n"), file_spec.c_str(), 
+         get_system_message(static_cast<DWORD>(-result)));
+         // strerror(-result));
       return 1 ;
    }
    console->dputsf(_T("filespec: %s, fcount: %u\n"), file_spec.c_str(), filecount);

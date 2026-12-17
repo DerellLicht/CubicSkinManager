@@ -176,6 +176,10 @@ int main() // NOLINT
 // static std::wstring file_spec(L"");
 static std::wstring file_spec ;
 
+static bool gen_png_files = false ;       // -p
+static bool gen_stale_png_files = false ; // -s
+static bool gen_all_png_files = false ;   // -f
+
 int wmain(int argc, wchar_t * argv[])
 {
    // console_init() ;
@@ -185,26 +189,47 @@ int wmain(int argc, wchar_t * argv[])
       return 1 ;
    }
    console->dputsf(L"%s, %u-bit\n", Version, get_build_size());
-   //  okay, the cause of this, is that apparently I have to use
-   //  double-backslash to put a quote after a backslash...
-   //  But forward slash works fine...
-   // > medialist glock17\"буяновский страйкбол"
-   // arg 1: [glock17"буяновский]
-   // arg 2: [страйкбол]
    
-   //  unicons derelict cornucopia "буяновский страйкбол"
-   // > medialist glock17\\"буяновский страйкбол"
-   // filespec: D:\SourceCode\Git\media_list\glock17\буяновский страйкбол\*, fcount: 3
-   if (argc == 1) {
-      file_spec = L"." ;
+   int idx ;
+   for (idx=1; idx<argc; idx++) {
+      wchar_t *p = argv[idx];
+      if (*p == '-' || *p == '/') {
+         p++ ; // point to switch variables
+         switch(*p) {
+         case L'p':
+            gen_png_files = true ;
+            break ;
+            
+         case L's':
+            gen_png_files = true ;
+            gen_stale_png_files = true ;
+            break ;
+            
+         case L'f':
+            gen_png_files = true ;
+            gen_stale_png_files = false ;
+            gen_all_png_files = true ;
+            break ;
+            
+         case L'h':
+            usage() ;
+            return 1;
+            break ;
+         }
+      }
+      //  handle non-switch arguments
+      else {
+         file_spec = p ;
+      }
    }
-   else if (argc == 2) {
-      file_spec = argv[1] ;
-   }
-   else {
-      console->dputsf(_T("Usage: media_list [file_path]\n"));
-      console->dputsf(_T("If file_path is not specified, current folder will be used\n"));
+   
+   if (!gen_png_files) {
+      usage();
       return 1 ;
+   }
+   
+   if (file_spec.empty()) {
+      file_spec = L"." ;
    }
 
    int result = qualify(file_spec) ;

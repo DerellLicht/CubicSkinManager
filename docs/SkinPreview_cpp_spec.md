@@ -1,6 +1,6 @@
 # CubicSkinManager (SkinPreview in C++): draft spec
 
-Status: idea only, not committed (2026-12-16).
+Status: converter and pictures work; the fix switch is next (2026-12-18).
 
 ## Goal
 Replace the Delphi `tools/SkinPreview` with a C++/WinAPI program. Its pictures show what a theme
@@ -88,9 +88,6 @@ colors are never read. A missing or `clNone` color is taken from the skin:
 - A Windows color name (including `ColorBtnFace=clBtnFace`): a fixed classic value
   (`clBtnFace` = light gray)
 
-CA still uses Windows colors for these, mainly in the built-in skins and Windows Classic, so a line
-in the picture says: "CA may use your Windows colors".
-
 ## License
 CC0 if the drawing code is written from this spec and the pictures. Any file translated from
 SpTBXLib source is MPL 1.1 and says so in its header.
@@ -103,18 +100,40 @@ round or two on layout. First step: a layout mockup to mark up.
 No change until the C++ program works. Later choices: CA runs the .exe (simplest), or calls a
 32-bit DLL built from the C++ code.
 
-## Open questions
-1. Keep the "CA may use your Windows colors" line?
+## Fix switch (draft, not built)
+A command-line option that brings existing `.skn` files up to the color rules. It is the one
+exception to "never overwrite a `.skn`", so it writes only when asked.
+
+**What it replaces**
+
+| Old tool | What it did | In CSM |
+|---|---|---|
+| `fix_skin_colors.py` | adds each missing text color as the classic Windows value; turns Windows color names (`clBtnFace`...) into literal colors; notes text that is hard to read (contrast under 3:1) | fix step 1 |
+| `fix_skin_hover.py` | where `HotTrack` is missing, the same as `Normal`, or too close, makes the fill lighter or darker than `Normal` and copies the `Normal` frame (CA-143) | fix step 2 |
+| `3dc2skn.py` | converts `.3dc` / `.3dl` | done: the converter (deprecated) |
+| `update.skin.images.cmd` | `SkinPreview.exe Skins /stale` | done: `CubicSkinManager Skins -s` |
+| `skn_colors.py` | interactive editor: `list`, `replace`, `set`, `rename`, `contrast` | stays Python; only `contrast` might become fix step 3 |
+| `make_reference_skin.py` | makes `CA Reference.skn` and looks colors up | stays Python |
+
+**Rules (same as the old scripts)**
+- Skins that CA has built in (Aluminum, Athen, Chrome, Dream, Eos, Human, Leopard, Xito, Office XP,
+  2003 and 2007) and "Windows Classic" are skipped; their `.skn` exists only for the picture.
+- Only the lines that change are touched; order, comments, spacing and line endings stay.
+- Running it twice changes nothing the second time.
+- The file is written under a temporary name, then renamed.
+- A fixed `.skn` is newer than its picture, so `-s` remakes the picture afterwards.
+
+**Open questions**
+1. Switch names: `-x` = report what would change (nothing written), `-w` = write it?
+2. Keep a backup of each changed skin (`Name.skn.bak`), or rely on your own copies?
+3. Skins from the converter have 269 of the 332 lines a skin can hold (states no control uses are
+   left out, as in the Delphi tool). Should the fix add the others, or is that never needed?
+4. Is step 3 (`contrast`) wanted, or do you keep text colors as the skin author chose them?
 
 ## Future plans
-Later, more of the Python script tools may move into this program, and possibly a switch that builds
-a contact sheet of a folder.
+Possibly a switch that builds a contact sheet of a folder.
 
-The default color rules are not settled. Once they are:
-
-1. **CubicAdventurer:** open an Issue so CA uses the same rules and takes all its colors from the
-   theme. A raw Windows color is used only where no fallback has been agreed. Goal: the picture shows
-   what the user will see. The built-in default skins are excluded.
-2. **Fix switch:** a command-line option that rewrites existing `.skn` files to follow the rules,
-   taking over `fix_skin_colors.py`, `fix_skin_hover.py` and possibly other update scripts. It writes
-   only when asked.
+1. **CubicAdventurer:** open an Issue so CA uses the same color rules and takes all its colors from
+   the theme. A raw Windows color is used only where no fallback has been agreed. Goal: the picture
+   shows what the user will see. The built-in default skins are excluded.
+2. **Fix switch:** see "Fix switch" above.

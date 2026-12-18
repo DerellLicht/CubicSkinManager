@@ -1,0 +1,323 @@
+//**********************************************************************************
+//  Copyright (c) 2026 Derell Licht
+//  skn_draw - draws the preview picture of a skin (see skn_draw.h).
+//  No WinAPI here on purpose: everything goes through canvas, so the layout and color
+//  rules can be tested on any system.
+//**********************************************************************************
+
+#include <algorithm>
+
+#include "color_util.h"
+#include "skn_draw.h"
+#include "skn_resolve.h"
+
+//  Claude: layout in picture pixels, from docs/CSM_layout_mockup.png
+constexpr int TITLE_Y = 0 ;
+constexpr int TITLE_H = 28 ;
+constexpr int BAR_Y = 28 ;
+constexpr int BAR_H = 26 ;
+constexpr int MENUBAR_W = 122 ;
+
+constexpr uint32_t WHITE = 0xFFFFFFU ;
+constexpr uint32_t BLACK = 0x000000U ;
+
+//**********************************************************************************
+//  Claude: colors
+//**********************************************************************************
+static uint32_t mix_color(uint32_t ca, uint32_t cb, int num, int den)
+{
+   uint32_t result = 0 ;
+   for (int shift = 0; shift < 24; shift += 8) {
+      int a = static_cast<int>((ca >> shift) & 0xFFU) ;
+      int b = static_cast<int>((cb >> shift) & 0xFFU) ;
+      int v = (a * (den - num) + b * num + den / 2) / den ;
+      result |= static_cast<uint32_t>(v) << shift ;
+   }
+   return result ;
+}
+
+//  Claude: color 'pos' pixels into a run of 'count' pixels that fades from ca to cb
+static uint32_t fade(uint32_t ca, uint32_t cb, int pos, int count)
+{
+   if (count <= 1) {
+      return ca ;
+   }
+   return mix_color(ca, cb, std::min(pos, count - 1), count - 1) ;
+}
+
+//**********************************************************************************
+//  Claude: the color of pixel 'pos' of 'len' along a Body line's gradient direction.
+//  Types are in docs/skin.field.docs.md; odd types run top to bottom, even types
+//  left to right. An unknown type is drawn solid, in the first color.
+//**********************************************************************************
+static uint32_t body_color_at(skn_resolved_body const &body, int pos, int len)
+{
+   auto const &c = body.color ;
+   int cut = 0 ;
+   switch (body.type) {
+   case 1:
+   case 2:
+      return fade(c[0], c[1], pos, len) ;
+
+   case 3:   // glass: three equal bands
+   case 4:
+      cut = len / 3 ;
+      if (pos < cut) {
+         return fade(c[0], c[1], pos, cut) ;
+      }
+      if (pos < cut * 2) {
+         return fade(c[1], c[2], pos - cut, cut) ;
+      }
+      return fade(c[2], c[3], pos - cut * 2, len - cut * 2) ;
+
+   case 5:   // mirror: halves
+   case 6:
+      cut = len / 2 ;
+      break ;
+
+   case 7:   // first third, then the rest
+   case 8:
+      cut = len / 3 ;
+      break ;
+
+   case 9:   // like 7/8, but the first part is 9 pixels at most
+   case 10:
+      cut = std::min(len / 3, 9) ;
+      break ;
+
+   default:
+      return c[0] ;
+   }
+   if (pos < cut) {
+      return fade(c[0], c[1], pos, cut) ;
+   }
+   return fade(c[2], c[3], pos - cut, len - cut) ;
+}
+
+//**********************************************************************************
+//  Claude: fills rc as a Body line says. Solid is one rectangle; gradients are drawn
+//  one pixel line at a time.
+//**********************************************************************************
+static void draw_body(canvas &cv, rect_t const &rc, skn_resolved_body const &body)
+{
+   if (rc.w <= 0 || rc.h <= 0) {
+      return ;
+   }
+   if (body.type < 1 || body.type > 10) {
+      cv.fill_rect(rc, body.color[0]);
+      return ;
+   }
+   bool top_to_bottom = (body.type % 2) == 1 ;
+   if (top_to_bottom) {
+      for (int row = 0; row < rc.h; row++) {
+         cv.fill_rect(rect_t {rc.x, rc.y + row, rc.w, 1}, body_color_at(body, row, rc.h));
+      }
+   }
+   else {
+      for (int col = 0; col < rc.w; col++) {
+         cv.fill_rect(rect_t {rc.x + col, rc.y, 1, rc.h}, body_color_at(body, col, rc.w));
+      }
+   }
+}
+
+//**********************************************************************************
+//  Claude: draws a frame from a Borders line: colors 1 and 2 are the outer edges
+//  (left/top, right/bottom), 3 and 4 the inner ones, one pixel inside. A color that is
+//  not set leaves that edge out. Type 0 has square corners, 1 and 2 cut off that many
+//  pixels at each end of an edge; higher types draw nothing.
+//**********************************************************************************
+static void draw_edges(canvas &cv, rect_t const &rc, skn_color const &top_left, skn_color const &bottom_right, int trim)
+{
+   if (rc.w < 2 || rc.h < 2) {
+      return ;
+   }
+   if (bottom_right.set) {
+      cv.fill_rect(rect_t {rc.x + trim, rc.y + rc.h - 1, rc.w - 2 * trim, 1}, bottom_right.rgb);
+      cv.fill_rect(rect_t {rc.x + rc.w - 1, rc.y + trim, 1, rc.h - 2 * trim}, bottom_right.rgb);
+   }
+   if (top_left.set) {
+      cv.fill_rect(rect_t {rc.x + trim, rc.y, rc.w - 2 * trim, 1}, top_left.rgb);
+      cv.fill_rect(rect_t {rc.x, rc.y + trim, 1, rc.h - 2 * trim}, top_left.rgb);
+   }
+}
+
+static void draw_borders(canvas &cv, rect_t const &rc, skn_fill const &line)
+{
+   if (!line.present || line.type < 0 || line.type > 2) {
+      return ;
+   }
+   draw_edges(cv, rc, line.color[0], line.color[1], line.type);
+   rect_t inner {rc.x + 1, rc.y + 1, rc.w - 2, rc.h - 2} ;
+   draw_edges(cv, inner, line.color[2], line.color[3], std::max(0, line.type - 1));
+}
+
+//**********************************************************************************
+//  Claude: a bar or panel: its Body (with the ColorBtnFace fallback), then its own Borders
+//**********************************************************************************
+static void draw_panel(canvas &cv, skn_file const &skn, wchar_t const *control, rect_t const &rc)
+{
+   draw_body(cv, rc, skn_resolve_body(skn, control, SKN_NORMAL));
+   draw_borders(cv, rc, skn_own_borders(skn, control, SKN_NORMAL));
+}
+
+//  Claude: text color for something drawn on 'fill': the skin's TextColor from
+//  'control' (or from 'other', if control has none), else black or white by contrast
+static uint32_t text_color_on(skn_file const &skn, wchar_t const *control, wchar_t const *other, skn_state_t state, uint32_t fill)
+{
+   uint32_t found = 0 ;
+   if (skn_find_text(skn, control, state, found)) {
+      return found ;
+   }
+   if (other != nullptr && skn_find_text(skn, other, state, found)) {
+      return found ;
+   }
+   if (color_contrast(fill, WHITE) > color_contrast(fill, BLACK)) {
+      return WHITE ;
+   }
+   return BLACK ;
+}
+
+//**********************************************************************************
+//  Claude: one item of a menu bar or toolbar (a text in a box). The box shows the
+//  state's Body if the skin has one (else the Normal one, else nothing, so a flat
+//  item shows the bar behind it) and the state's own Borders. Returns the box width.
+//**********************************************************************************
+constexpr int ITEM_PAD = 7 ;
+
+static int item_width(canvas &cv, wchar_t const *text)
+{
+   return cv.text_width(text, false) + 2 * ITEM_PAD ;
+}
+
+static int draw_item(canvas &cv, skn_file const &skn, wchar_t const *control, skn_state_t state,
+                     wchar_t const *text, int x, uint32_t bar_fill)
+{
+   int tw = cv.text_width(text, false) ;
+   rect_t box {x, BAR_Y + 2, item_width(cv, text), BAR_H - 4} ;
+
+   uint32_t fill = bar_fill ;
+   skn_resolved_body body ;
+   if (skn_find_body(skn, control, state, body)) {
+      draw_body(cv, box, body);
+      fill = body.color[0] ;
+   }
+   draw_borders(cv, box, skn_own_borders(skn, control, state));
+
+   uint32_t color = text_color_on(skn, control, nullptr, state, fill) ;
+   cv.draw_text(rect_t {box.x + ITEM_PAD, box.y, tw + 2, box.h}, text, color, false);
+   return box.w ;
+}
+
+//  Claude: the dotted drag handle at the left end of a bar: five 2x2 dots, ToolbarGrip
+//  colors 1 (dot) and 2 (its shadow, one pixel down and right)
+static void draw_grip(canvas &cv, skn_file const &skn, int x)
+{
+   skn_resolved_body grip = skn_resolve_body(skn, L"ToolbarGrip", SKN_NORMAL) ;
+   int y = BAR_Y + (BAR_H - 17) / 2 ;
+   for (int idx = 0; idx < 5; idx++) {
+      cv.fill_rect(rect_t {x + 1, y + 1, 2, 2}, grip.color[1]);
+      cv.fill_rect(rect_t {x, y, 2, 2}, grip.color[0]);
+      y += 4 ;
+   }
+}
+
+//**********************************************************************************
+//  Claude: one small title-bar button (minimize, maximize or close) at x, drawn like
+//  a toolbar item, with its symbol made of plain rectangles in the item's text color.
+//**********************************************************************************
+static void draw_title_button(canvas &cv, skn_file const &skn, int x, int kind)
+{
+   rect_t box {x, TITLE_Y + 7, 15, 15} ;
+   uint32_t fill = skn_resolve_body(skn, L"WindowTitleBar", SKN_NORMAL).color[0] ;
+   skn_resolved_body body ;
+   if (skn_find_body(skn, L"ToolbarItem", SKN_NORMAL, body)) {
+      draw_body(cv, box, body);
+      fill = body.color[0] ;
+   }
+   draw_borders(cv, box, skn_own_borders(skn, L"ToolbarItem", SKN_NORMAL));
+
+   uint32_t color = text_color_on(skn, L"ToolbarItem", nullptr, SKN_NORMAL, fill) ;
+   if (kind == 0) {          // minimize: a short bar low in the box
+      cv.fill_rect(rect_t {box.x + 4, box.y + 9, 7, 2}, color);
+   }
+   else if (kind == 1) {     // maximize: a small frame
+      cv.fill_rect(rect_t {box.x + 4, box.y + 4, 7, 1}, color);
+      cv.fill_rect(rect_t {box.x + 4, box.y + 10, 7, 1}, color);
+      cv.fill_rect(rect_t {box.x + 4, box.y + 4, 1, 7}, color);
+      cv.fill_rect(rect_t {box.x + 10, box.y + 4, 1, 7}, color);
+   }
+   else {                    // close: an X, one pixel per step
+      for (int step = 0; step < 7; step++) {
+         cv.fill_rect(rect_t {box.x + 4 + step, box.y + 4 + step, 1, 1}, color);
+         cv.fill_rect(rect_t {box.x + 10 - step, box.y + 4 + step, 1, 1}, color);
+      }
+   }
+}
+
+//**********************************************************************************
+//  Claude: row 1: the title bar. Its text defaults to ToolbarItem's text color.
+//**********************************************************************************
+static void draw_title_bar(canvas &cv, skn_file const &skn)
+{
+   rect_t rc {0, TITLE_Y, PICTURE_W, TITLE_H} ;
+   draw_panel(cv, skn, L"WindowTitleBar", rc);
+
+   uint32_t fill = skn_resolve_body(skn, L"WindowTitleBar", SKN_NORMAL).color[0] ;
+   uint32_t color = text_color_on(skn, L"WindowTitleBar", L"ToolbarItem", SKN_NORMAL, fill) ;
+   cv.draw_text(rect_t {7, TITLE_Y, 200, TITLE_H}, L"Skin Preview", color, true);
+
+   int x = PICTURE_W - 3 * 18 - 4 ;
+   for (int kind = 0; kind < 3; kind++) {
+      draw_title_button(cv, skn, x, kind);
+      x += 18 ;
+   }
+}
+
+//**********************************************************************************
+//  Claude: row 2: the menu bar (left) and the toolbar (the rest), side by side on the
+//  Dock strip. The toolbar holds an item, a separator, and a disabled item.
+//**********************************************************************************
+static void draw_bar_row(canvas &cv, skn_file const &skn)
+{
+   draw_panel(cv, skn, L"Dock", rect_t {0, BAR_Y, PICTURE_W, BAR_H});
+
+   //  menu bar
+   rect_t menubar {0, BAR_Y, MENUBAR_W, BAR_H} ;
+   draw_panel(cv, skn, L"MenuBar", menubar);
+   draw_grip(cv, skn, 3);
+   draw_item(cv, skn, L"MenuBarItem", SKN_NORMAL, L"MenuBar Item", 10, skn_resolve_body(skn, L"MenuBar", SKN_NORMAL).color[0]);
+
+   //  toolbar: only as wide as its contents, so the Dock shows to the right of it
+   //  (as in CA, where a toolbar is docked at its own size)
+   constexpr int GAP = 4 ;
+   constexpr int SEP_W = 2 ;
+   int first_w = item_width(cv, L"Toolbar Item") ;
+   int second_w = item_width(cv, L"Disabled") ;
+   int toolbar_w = 10 + first_w + GAP + SEP_W + GAP + second_w + 6 ;
+   rect_t toolbar {MENUBAR_W, BAR_Y, toolbar_w, BAR_H} ;
+   draw_panel(cv, skn, L"Toolbar", toolbar);
+   uint32_t bar_fill = skn_resolve_body(skn, L"Toolbar", SKN_NORMAL).color[0] ;
+   draw_grip(cv, skn, MENUBAR_W + 3);
+   int x = MENUBAR_W + 10 ;
+   x += draw_item(cv, skn, L"ToolbarItem", SKN_NORMAL, L"Toolbar Item", x, bar_fill);
+
+   //  Separator: Body color 1 is the line, color 2 a second line beside it
+   skn_resolved_body sep = skn_resolve_body(skn, L"Separator", SKN_NORMAL) ;
+   x += GAP ;
+   cv.fill_rect(rect_t {x, BAR_Y + 4, 1, BAR_H - 8}, sep.color[0]);
+   cv.fill_rect(rect_t {x + 1, BAR_Y + 4, 1, BAR_H - 8}, sep.color[1]);
+   x += SEP_W + GAP ;
+   draw_item(cv, skn, L"ToolbarItem", SKN_DISABLED, L"Disabled", x, bar_fill);
+}
+
+void draw_preview(canvas &cv, skn_file const &skn)
+{
+   //  the window itself: its Body behind everything, so gaps between rows show it
+   draw_body(cv, rect_t {0, 0, PICTURE_W, PICTURE_H}, skn_resolve_body(skn, L"Window", SKN_NORMAL));
+
+   draw_title_bar(cv, skn);
+   draw_bar_row(cv, skn);
+
+   //  the frame around the whole window goes on last, over everything
+   draw_borders(cv, rect_t {0, 0, PICTURE_W, PICTURE_H}, skn_own_borders(skn, L"Window", SKN_NORMAL));
+}

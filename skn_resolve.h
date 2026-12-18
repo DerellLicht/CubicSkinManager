@@ -25,6 +25,16 @@ struct skn_resolved_body {
    std::array<uint32_t, 4> color {};
 };
 
+//  Claude: the "find" functions follow the chain only as far as the skin itself goes:
+//  the state's own line, else the control's Normal line. They return false if the
+//  skin has neither, so a caller can leave the thing undrawn (a flat toolbar item)
+//  instead of painting ColorBtnFace over what is behind it.
+bool skn_find_body(skn_file const &skn, wchar_t const *control, skn_state_t state, skn_resolved_body &out);
+bool skn_find_text(skn_file const &skn, wchar_t const *control, skn_state_t state, uint32_t &out);
+
+//  Claude: the state's own Borders line, with no fallback; .present is false if there is none.
+skn_fill skn_own_borders(skn_file const &skn, wchar_t const *control, skn_state_t state);
+
 //  the fill of a control in a state; control is the section name, e.g. L"Button"
 skn_resolved_body skn_resolve_body(skn_file const &skn, wchar_t const *control, skn_state_t state);
 

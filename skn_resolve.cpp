@@ -43,66 +43,91 @@ uint32_t skn_window_text_color(skn_file const &skn)
 }
 
 //**********************************************************************************
-//  Claude: fill chain: the state's Body, else the control's Normal Body, else a
-//  solid ColorBtnFace. The whole Body is taken from the one line that is used; lines
-//  are never mixed. Colors a gradient needs but the line lacks repeat the one before
-//  them, so a one-color gradient is drawn flat.
+//  Claude: fill chain: the state's Body, else the control's Normal Body. The whole
+//  Body is taken from the one line that is used; lines are never mixed. Colors a
+//  gradient needs but the line lacks repeat the one before them, so a one-color
+//  gradient is drawn flat.
 //**********************************************************************************
-skn_resolved_body skn_resolve_body(skn_file const &skn, wchar_t const *control, skn_state_t state)
+bool skn_find_body(skn_file const &skn, wchar_t const *control, skn_state_t state, skn_resolved_body &out)
 {
-   skn_resolved_body result ;
-   skn_fill const *chosen = nullptr ;
-
    skn_section const *sec = skn_find_section(skn, control) ;
-   if (sec != nullptr) {
-      skn_fill const &own = sec->state[static_cast<size_t>(state)].body ;
-      skn_fill const &normal = sec->state[SKN_NORMAL].body ;
-      if (body_assigned(own)) {
-         chosen = &own ;
-      }
-      else if (state != SKN_NORMAL && body_assigned(normal)) {
-         chosen = &normal ;
-      }
+   if (sec == nullptr) {
+      return false ;
    }
-
+   skn_fill const &own = sec->state[static_cast<size_t>(state)].body ;
+   skn_fill const &normal = sec->state[SKN_NORMAL].body ;
+   skn_fill const *chosen = nullptr ;
+   if (body_assigned(own)) {
+      chosen = &own ;
+   }
+   else if (body_assigned(normal)) {
+      chosen = &normal ;
+   }
    if (chosen == nullptr) {
-      result.type = 0 ;
-      result.color.fill(skn_btn_face(skn));
-      return result ;
+      return false ;
    }
 
-   result.type = chosen->type ;
+   out.type = chosen->type ;
    uint32_t previous = chosen->color[0].rgb ;
-   for (size_t idx = 0; idx < result.color.size(); idx++) {
+   for (size_t idx = 0; idx < out.color.size(); idx++) {
       if (chosen->color[idx].set) {
          previous = chosen->color[idx].rgb ;
       }
-      result.color[idx] = previous ;
+      out.color[idx] = previous ;
+   }
+   return true ;
+}
+
+skn_resolved_body skn_resolve_body(skn_file const &skn, wchar_t const *control, skn_state_t state)
+{
+   skn_resolved_body result ;
+   if (!skn_find_body(skn, control, state, result)) {
+      result.type = 0 ;
+      result.color.fill(skn_btn_face(skn));
    }
    return result ;
 }
 
-//**********************************************************************************
-//  Claude: text chain: the state's TextColor, else the control's Normal TextColor,
-//  else black or white, whichever has more contrast on this state's fill.
-//**********************************************************************************
-uint32_t skn_resolve_text(skn_file const &skn, wchar_t const *control, skn_state_t state)
+//  Claude: text chain: the state's TextColor, else the control's Normal TextColor.
+bool skn_find_text(skn_file const &skn, wchar_t const *control, skn_state_t state, uint32_t &out)
 {
    skn_section const *sec = skn_find_section(skn, control) ;
-   if (sec != nullptr) {
-      skn_color const &own = sec->state[static_cast<size_t>(state)].text ;
-      if (own.set) {
-         return own.rgb ;
-      }
-      skn_color const &normal = sec->state[SKN_NORMAL].text ;
-      if (state != SKN_NORMAL && normal.set) {
-         return normal.rgb ;
-      }
+   if (sec == nullptr) {
+      return false ;
    }
+   skn_color const &own = sec->state[static_cast<size_t>(state)].text ;
+   if (own.set) {
+      out = own.rgb ;
+      return true ;
+   }
+   skn_color const &normal = sec->state[SKN_NORMAL].text ;
+   if (normal.set) {
+      out = normal.rgb ;
+      return true ;
+   }
+   return false ;
+}
 
+//  Claude: with no TextColor anywhere, black or white, whichever has more contrast
+//  on this state's fill.
+uint32_t skn_resolve_text(skn_file const &skn, wchar_t const *control, skn_state_t state)
+{
+   uint32_t found = 0 ;
+   if (skn_find_text(skn, control, state, found)) {
+      return found ;
+   }
    uint32_t fill = skn_resolve_body(skn, control, state).color[0] ;
    if (color_contrast(fill, WHITE) > color_contrast(fill, BLACK)) {
       return WHITE ;
    }
    return BLACK ;
+}
+
+skn_fill skn_own_borders(skn_file const &skn, wchar_t const *control, skn_state_t state)
+{
+   skn_section const *sec = skn_find_section(skn, control) ;
+   if (sec == nullptr) {
+      return skn_fill {} ;
+   }
+   return sec->state[static_cast<size_t>(state)].borders ;
 }

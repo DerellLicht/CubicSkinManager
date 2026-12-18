@@ -6,6 +6,7 @@
 //**********************************************************************************
 
 #include <algorithm>
+#include <cmath>
 
 #include "color_util.h"
 #include "skn_draw.h"
@@ -23,6 +24,10 @@ constexpr int LIST_Y = 82 ;
 constexpr int HEADER_H = 18 ;
 constexpr int LIST_H = 36 ;
 constexpr int NAME_COL_W = 200 ;
+constexpr int GROUP_X = 4 ;
+constexpr int GROUP_W = 332 ;
+constexpr int BUTTONS_Y = 122 ;
+constexpr int BUTTONS_H = 102 ;
 
 constexpr uint32_t WHITE = 0xFFFFFFU ;
 constexpr uint32_t BLACK = 0x000000U ;
@@ -376,6 +381,105 @@ static void draw_file_list(canvas &cv, skn_file const &skn)
    cv.draw_text(rect_t {NAME_COL_W + TEXT_X, LIST_Y, PICTURE_W - NAME_COL_W - TEXT_X, HEADER_H}, L"Size", color, false);
 }
 
+//**********************************************************************************
+//  Claude: a group box is drawn from the Panel block (Body and Borders), with its caption
+//  just under the top edge in Panel's text color.
+//**********************************************************************************
+static void draw_group(canvas &cv, skn_file const &skn, rect_t const &rc, wchar_t const *caption)
+{
+   draw_panel(cv, skn, L"Panel", rc);
+   uint32_t fill = skn_resolve_body(skn, L"Panel", SKN_NORMAL).color[0] ;
+   uint32_t color = text_color_on(skn, L"Panel", nullptr, SKN_NORMAL, fill) ;
+   cv.draw_text(rect_t {rc.x + 8, rc.y + 3, rc.w - 16, 14}, caption, color, false);
+}
+
+//  Claude: a filled disc (or circle outline when drawn twice, outer then inner), one
+//  pixel row at a time; d is the diameter
+static void draw_disc(canvas &cv, int x, int y, int d, uint32_t color)
+{
+   double radius = d / 2.0 ;
+   for (int row = 0; row < d; row++) {
+      double dy = row + 0.5 - radius ;
+      double half = 0.0 ;
+      if (radius * radius > dy * dy) {
+         half = std::sqrt(radius * radius - dy * dy) ;
+      }
+      int left = static_cast<int>(radius - half + 0.5) ;
+      int width = d - 2 * left ;
+      cv.fill_rect(rect_t {x + left, y + row, width, 1}, color);
+   }
+}
+
+//  Claude: one push button with its caption centred, in the given state
+static void draw_button(canvas &cv, skn_file const &skn, rect_t const &rc, skn_state_t state, wchar_t const *text)
+{
+   skn_resolved_body body = skn_resolve_body(skn, L"Button", state) ;
+   draw_body(cv, rc, body);
+   draw_borders(cv, rc, skn_own_borders(skn, L"Button", state));
+   uint32_t color = text_color_on(skn, L"Button", nullptr, state, body.color[0]) ;
+   int tw = cv.text_width(text, false) ;
+   cv.draw_text(rect_t {rc.x + (rc.w - tw) / 2, rc.y, tw + 2, rc.h}, text, color, false);
+}
+
+//**********************************************************************************
+//  Claude: a check box (kind 0) or radio button (kind 1) with its label. The little
+//  box or circle uses the control's Body and Borders; a checked one gets a mark in the
+//  state's text color.
+//**********************************************************************************
+static void draw_check_item(canvas &cv, skn_file const &skn, int kind, int x, int y, skn_state_t state, bool checked, wchar_t const *text)
+{
+   constexpr int SIZE = 12 ;
+   wchar_t const *control = (kind == 0) ? L"CheckBox" : L"RadioButton" ;
+   skn_resolved_body body = skn_resolve_body(skn, control, state) ;
+   skn_fill borders = skn_own_borders(skn, control, state) ;
+   uint32_t panel_fill = skn_resolve_body(skn, L"Panel", SKN_NORMAL).color[0] ;
+   uint32_t color = text_color_on(skn, control, nullptr, state, panel_fill) ;
+
+   if (kind == 0) {
+      rect_t box {x, y, SIZE, SIZE} ;
+      draw_body(cv, box, body);
+      draw_borders(cv, box, borders);
+      if (checked) {
+         for (int step = 0; step < 3; step++) {
+            cv.fill_rect(rect_t {x + 2 + step, y + 5 + step, 1, 2}, color);
+         }
+         for (int step = 0; step < 5; step++) {
+            cv.fill_rect(rect_t {x + 5 + step, y + 7 - step, 1, 2}, color);
+         }
+      }
+   }
+   else {
+      if (borders.present && borders.color[0].set) {
+         draw_disc(cv, x, y, SIZE, borders.color[0].rgb);
+         draw_disc(cv, x + 1, y + 1, SIZE - 2, body.color[0]);
+      }
+      else {
+         draw_disc(cv, x, y, SIZE, body.color[0]);
+      }
+      if (checked) {
+         draw_disc(cv, x + 4, y + 4, 4, color);
+      }
+   }
+   cv.draw_text(rect_t {x + SIZE + 6, y - 6, 80, SIZE + 12}, text, color, false);
+}
+
+//  Claude: row 5: the Buttons group: three push buttons, three check boxes and three
+//  radio buttons, each in a normal, checked and disabled look
+static void draw_buttons_group(canvas &cv, skn_file const &skn)
+{
+   constexpr int ROW_STEP = 28 ;
+   draw_group(cv, skn, rect_t {GROUP_X, BUTTONS_Y, GROUP_W, BUTTONS_H}, L"Buttons");
+
+   skn_state_t const states[3] = {SKN_NORMAL, SKN_CHECKED, SKN_DISABLED} ;
+   wchar_t const *names[3] = {L"Normal", L"Checked", L"Disabled"} ;
+   for (int row = 0; row < 3; row++) {
+      int y = BUTTONS_Y + 18 + row * ROW_STEP ;
+      draw_button(cv, skn, rect_t {10, y, 80, 24}, states[row], names[row]);
+      draw_check_item(cv, skn, 0, 130, y + 6, states[row], row == 1, names[row]);
+      draw_check_item(cv, skn, 1, 236, y + 6, states[row], row == 1, names[row]);
+   }
+}
+
 void draw_preview(canvas &cv, skn_file const &skn)
 {
    //  the window itself: its Body behind everything, so gaps between rows show it
@@ -385,6 +489,7 @@ void draw_preview(canvas &cv, skn_file const &skn)
    draw_bar_row(cv, skn);
    draw_tabs(cv, skn);
    draw_file_list(cv, skn);
+   draw_buttons_group(cv, skn);
 
    //  the frame around the whole window goes on last, over everything
    draw_borders(cv, rect_t {0, 0, PICTURE_W, PICTURE_H}, skn_own_borders(skn, L"Window", SKN_NORMAL));

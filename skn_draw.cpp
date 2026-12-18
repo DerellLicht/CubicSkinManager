@@ -28,6 +28,8 @@ constexpr int GROUP_X = 4 ;
 constexpr int GROUP_W = 332 ;
 constexpr int BUTTONS_Y = 122 ;
 constexpr int BUTTONS_H = 102 ;
+constexpr int LOWER_Y = 226 ;
+constexpr int LOWER_H = 110 ;
 
 constexpr uint32_t WHITE = 0xFFFFFFU ;
 constexpr uint32_t BLACK = 0x000000U ;
@@ -480,6 +482,92 @@ static void draw_buttons_group(canvas &cv, skn_file const &skn)
    }
 }
 
+//  Claude: the inside of an edit box or list: the EditFrame Body if the skin has one, else
+//  WindowColor (the same color the file list uses), then the EditFrame borders
+static uint32_t draw_edit_area(canvas &cv, skn_file const &skn, rect_t const &rc)
+{
+   skn_resolved_body body ;
+   if (!skn_own_body(skn, L"EditFrame", SKN_NORMAL, body)) {
+      body.type = 0 ;
+      body.color.fill(skn_window_color(skn));
+   }
+   draw_body(cv, rc, body);
+   draw_borders(cv, rc, skn_own_borders(skn, L"EditFrame", SKN_NORMAL));
+   return body.color[0] ;
+}
+
+//**********************************************************************************
+//  Claude: the Editors group: a combo box (text and drop-down button) and a list box
+//  with a selected item (ListItem Checked) and a disabled one.
+//**********************************************************************************
+static void draw_editors_group(canvas &cv, skn_file const &skn)
+{
+   rect_t group {GROUP_X, LOWER_Y, 162, LOWER_H} ;
+   draw_group(cv, skn, group, L"Editors");
+
+   //  combo box
+   rect_t combo {group.x + 6, LOWER_Y + 18, 150, 22} ;
+   uint32_t fill = draw_edit_area(cv, skn, combo) ;
+   uint32_t text = text_color_on(skn, L"EditFrame", nullptr, SKN_NORMAL, fill) ;
+   cv.draw_text(rect_t {combo.x + 3, combo.y, combo.w - 30, combo.h}, L"ComboBox", text, false);
+
+   rect_t drop {combo.x + combo.w - 24, combo.y, 24, combo.h} ;
+   skn_resolved_body drop_body = skn_resolve_body(skn, L"EditButton", SKN_NORMAL) ;
+   draw_body(cv, drop, drop_body);
+   draw_borders(cv, drop, skn_own_borders(skn, L"EditButton", SKN_NORMAL));
+   uint32_t arrow = text_color_on(skn, L"EditButton", nullptr, SKN_NORMAL, drop_body.color[0]) ;
+   for (int row = 0; row < 5; row++) {
+      cv.fill_rect(rect_t {drop.x + 7 + row, drop.y + 9 + row, 9 - 2 * row, 1}, arrow);
+   }
+
+   //  list box
+   rect_t list {combo.x, LOWER_Y + 46, 150, 58} ;
+   uint32_t list_fill = draw_edit_area(cv, skn, list) ;
+   rect_t item {list.x + 1, list.y + 1, list.w - 2, 18} ;
+   skn_resolved_body sel = skn_resolve_body(skn, L"ListItem", SKN_CHECKED) ;
+   draw_body(cv, item, sel);
+   draw_borders(cv, item, skn_own_borders(skn, L"ListItem", SKN_CHECKED));
+   cv.draw_text(rect_t {item.x + 4, item.y, item.w - 4, item.h}, L"List Item 1 (selected)",
+      text_color_on(skn, L"ListItem", nullptr, SKN_CHECKED, sel.color[0]), false);
+   cv.draw_text(rect_t {item.x + 4, item.y + 18, item.w - 4, item.h}, L"List Item 2 (disabled)",
+      text_color_on(skn, L"ListItem", nullptr, SKN_DISABLED, list_fill), false);
+}
+
+//**********************************************************************************
+//  Claude: the Misc controls group: a trackbar (channel, ticks, thumb) and a progress
+//  bar at 30% (ProgressBar Normal is the empty part, HotTrack the filled part).
+//**********************************************************************************
+static void draw_misc_group(canvas &cv, skn_file const &skn)
+{
+   constexpr int MISC_X = 172 ;
+   rect_t group {MISC_X, LOWER_Y, 164, LOWER_H} ;
+   draw_group(cv, skn, group, L"Misc controls");
+   uint32_t panel_fill = skn_resolve_body(skn, L"Panel", SKN_NORMAL).color[0] ;
+
+   //  trackbar: channel, then ticks under it, then the thumb on top
+   rect_t channel {MISC_X + 8, LOWER_Y + 32, 148, 8} ;
+   draw_body(cv, channel, skn_resolve_body(skn, L"TrackBar", SKN_NORMAL));
+   draw_borders(cv, channel, skn_own_borders(skn, L"TrackBar", SKN_NORMAL));
+   uint32_t tick = text_color_on(skn, L"Panel", nullptr, SKN_NORMAL, panel_fill) ;
+   for (int idx = 0; idx < 11; idx++) {
+      cv.fill_rect(rect_t {channel.x + 4 + idx * 14, LOWER_Y + 52, 1, 4}, tick);
+   }
+   rect_t thumb {MISC_X + 66, LOWER_Y + 24, 10, 24} ;
+   skn_resolved_body thumb_body = skn_resolve_body(skn, L"Button", SKN_NORMAL) ;
+   draw_body(cv, thumb, thumb_body);
+   draw_borders(cv, thumb, skn_own_borders(skn, L"Button", SKN_NORMAL));
+
+   //  progress bar
+   rect_t bar {MISC_X + 8, LOWER_Y + 70, 148, 20} ;
+   skn_resolved_body empty = skn_resolve_body(skn, L"ProgressBar", SKN_NORMAL) ;
+   draw_body(cv, bar, empty);
+   rect_t inner {bar.x + 1, bar.y + 1, (bar.w - 2) * 30 / 100, bar.h - 2} ;
+   draw_body(cv, inner, skn_resolve_body(skn, L"ProgressBar", SKN_HOTTRACK));
+   draw_borders(cv, bar, skn_own_borders(skn, L"ProgressBar", SKN_NORMAL));
+   uint32_t pct = text_color_on(skn, L"ProgressBar", nullptr, SKN_NORMAL, skn_resolve_body(skn, L"ProgressBar", SKN_HOTTRACK).color[0]) ;
+   cv.draw_text(rect_t {bar.x + 4, bar.y, 60, bar.h}, L"30%", pct, false);
+}
+
 void draw_preview(canvas &cv, skn_file const &skn)
 {
    //  the window itself: its Body behind everything, so gaps between rows show it
@@ -490,6 +578,8 @@ void draw_preview(canvas &cv, skn_file const &skn)
    draw_tabs(cv, skn);
    draw_file_list(cv, skn);
    draw_buttons_group(cv, skn);
+   draw_editors_group(cv, skn);
+   draw_misc_group(cv, skn);
 
    //  the frame around the whole window goes on last, over everything
    draw_borders(cv, rect_t {0, 0, PICTURE_W, PICTURE_H}, skn_own_borders(skn, L"Window", SKN_NORMAL));

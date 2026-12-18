@@ -28,10 +28,10 @@ constexpr int GROUP_X = 4 ;
 constexpr int GROUP_W = 332 ;
 constexpr int CLIENT_Y = 120 ;
 constexpr int CLIENT_H = 218 ;
-constexpr int BUTTONS_Y = 126 ;
-constexpr int BUTTONS_H = 100 ;
-constexpr int LOWER_Y = 230 ;
-constexpr int LOWER_H = 106 ;
+constexpr int BUTTONS_Y = 132 ;   // the frame line; the caption is centred on it
+constexpr int BUTTONS_H = 94 ;
+constexpr int LOWER_Y = 236 ;
+constexpr int LOWER_H = 100 ;
 constexpr int STATUS_Y = 340 ;
 constexpr int STATUS_H = 32 ;
 
@@ -497,7 +497,7 @@ static void draw_buttons_group(canvas &cv, skn_file const &skn)
    skn_state_t const states[3] = {SKN_NORMAL, SKN_CHECKED, SKN_DISABLED} ;
    wchar_t const *names[3] = {L"Normal", L"Checked", L"Disabled"} ;
    for (int row = 0; row < 3; row++) {
-      int y = BUTTONS_Y + 16 + row * ROW_STEP ;
+      int y = BUTTONS_Y + 10 + row * ROW_STEP ;
       draw_button(cv, skn, rect_t {10, y, 80, 24}, states[row], names[row]);
       draw_check_item(cv, skn, 0, 130, y + 6, states[row], row == 1, names[row]);
       draw_check_item(cv, skn, 1, 236, y + 6, states[row], row == 1, names[row]);
@@ -528,7 +528,7 @@ static void draw_editors_group(canvas &cv, skn_file const &skn)
    draw_group(cv, skn, group, L"Editors");
 
    //  combo box
-   rect_t combo {group.x + 6, LOWER_Y + 18, 150, 22} ;
+   rect_t combo {group.x + 6, LOWER_Y + 12, 150, 22} ;
    uint32_t fill = draw_edit_area(cv, skn, combo) ;
    uint32_t text = text_color_on(skn, L"EditFrame", nullptr, SKN_NORMAL, fill) ;
    cv.draw_text(rect_t {combo.x + 3, combo.y, combo.w - 30, combo.h}, L"ComboBox", text, false);
@@ -543,7 +543,7 @@ static void draw_editors_group(canvas &cv, skn_file const &skn)
    }
 
    //  list box
-   rect_t list {combo.x, LOWER_Y + 46, 150, 54} ;
+   rect_t list {combo.x, LOWER_Y + 40, 150, 54} ;
    uint32_t list_fill = draw_edit_area(cv, skn, list) ;
    rect_t item {list.x + 1, list.y + 1, list.w - 2, 18} ;
    skn_resolved_body sel = skn_resolve_body(skn, L"ListItem", SKN_CHECKED) ;
@@ -567,20 +567,20 @@ static void draw_misc_group(canvas &cv, skn_file const &skn)
    uint32_t panel_fill = skn_resolve_body(skn, L"Panel", SKN_NORMAL).color[0] ;
 
    //  trackbar: channel, then ticks under it, then the thumb on top
-   rect_t channel {MISC_X + 8, LOWER_Y + 32, 148, 8} ;
+   rect_t channel {MISC_X + 8, LOWER_Y + 26, 148, 8} ;
    draw_body(cv, channel, skn_resolve_body(skn, L"TrackBar", SKN_NORMAL));
    draw_borders(cv, channel, skn_own_borders(skn, L"TrackBar", SKN_NORMAL));
    uint32_t tick = text_color_on(skn, L"Panel", nullptr, SKN_NORMAL, panel_fill) ;
    for (int idx = 0; idx < 11; idx++) {
-      cv.fill_rect(rect_t {channel.x + 4 + idx * 14, LOWER_Y + 52, 1, 4}, tick);
+      cv.fill_rect(rect_t {channel.x + 4 + idx * 14, LOWER_Y + 46, 1, 4}, tick);
    }
-   rect_t thumb {MISC_X + 66, LOWER_Y + 24, 10, 24} ;
+   rect_t thumb {MISC_X + 66, LOWER_Y + 18, 10, 24} ;
    skn_resolved_body thumb_body = skn_resolve_body(skn, L"Button", SKN_NORMAL) ;
    draw_body(cv, thumb, thumb_body);
    draw_borders(cv, thumb, skn_own_borders(skn, L"Button", SKN_NORMAL));
 
    //  progress bar
-   rect_t bar {MISC_X + 8, LOWER_Y + 70, 148, 20} ;
+   rect_t bar {MISC_X + 8, LOWER_Y + 64, 148, 20} ;
    skn_resolved_body empty = skn_resolve_body(skn, L"ProgressBar", SKN_NORMAL) ;
    draw_body(cv, bar, empty);
    rect_t inner {bar.x + 1, bar.y + 1, (bar.w - 2) * 30 / 100, bar.h - 2} ;

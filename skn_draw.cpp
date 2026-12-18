@@ -26,10 +26,12 @@ constexpr int LIST_H = 36 ;
 constexpr int NAME_COL_W = 200 ;
 constexpr int GROUP_X = 4 ;
 constexpr int GROUP_W = 332 ;
-constexpr int BUTTONS_Y = 122 ;
-constexpr int BUTTONS_H = 102 ;
-constexpr int LOWER_Y = 226 ;
-constexpr int LOWER_H = 110 ;
+constexpr int CLIENT_Y = 120 ;
+constexpr int CLIENT_H = 218 ;
+constexpr int BUTTONS_Y = 126 ;
+constexpr int BUTTONS_H = 100 ;
+constexpr int LOWER_Y = 230 ;
+constexpr int LOWER_H = 106 ;
 constexpr int STATUS_Y = 340 ;
 constexpr int STATUS_H = 32 ;
 
@@ -110,29 +112,39 @@ static uint32_t body_color_at(skn_resolved_body const &body, int pos, int len)
 }
 
 //**********************************************************************************
-//  Claude: fills rc as a Body line says. Solid is one rectangle; gradients are drawn
-//  one pixel line at a time.
+//  Claude: fills the part of rc that lies inside 'clip' as a Body line says. The gradient is
+//  always figured over all of rc, so a clipped piece matches the rest. Solid is one
+//  rectangle; gradients are drawn one pixel line at a time.
 //**********************************************************************************
-static void draw_body(canvas &cv, rect_t const &rc, skn_resolved_body const &body)
+static void draw_body_clipped(canvas &cv, rect_t const &rc, skn_resolved_body const &body, rect_t const &clip)
 {
-   if (rc.w <= 0 || rc.h <= 0) {
+   int left = std::max(rc.x, clip.x) ;
+   int top = std::max(rc.y, clip.y) ;
+   int right = std::min(rc.x + rc.w, clip.x + clip.w) ;
+   int bottom = std::min(rc.y + rc.h, clip.y + clip.h) ;
+   if (right <= left || bottom <= top) {
       return ;
    }
    if (body.type < 1 || body.type > 10) {
-      cv.fill_rect(rc, body.color[0]);
+      cv.fill_rect(rect_t {left, top, right - left, bottom - top}, body.color[0]);
       return ;
    }
    bool top_to_bottom = (body.type % 2) == 1 ;
    if (top_to_bottom) {
-      for (int row = 0; row < rc.h; row++) {
-         cv.fill_rect(rect_t {rc.x, rc.y + row, rc.w, 1}, body_color_at(body, row, rc.h));
+      for (int row = top; row < bottom; row++) {
+         cv.fill_rect(rect_t {left, row, right - left, 1}, body_color_at(body, row - rc.y, rc.h));
       }
    }
    else {
-      for (int col = 0; col < rc.w; col++) {
-         cv.fill_rect(rect_t {rc.x + col, rc.y, 1, rc.h}, body_color_at(body, col, rc.w));
+      for (int col = left; col < right; col++) {
+         cv.fill_rect(rect_t {col, top, 1, bottom - top}, body_color_at(body, col - rc.x, rc.w));
       }
    }
+}
+
+static void draw_body(canvas &cv, rect_t const &rc, skn_resolved_body const &body)
+{
+   draw_body_clipped(cv, rc, body, rc);
 }
 
 //**********************************************************************************
@@ -386,15 +398,23 @@ static void draw_file_list(canvas &cv, skn_file const &skn)
 }
 
 //**********************************************************************************
-//  Claude: a group box is drawn from the Panel block (Body and Borders), with its caption
-//  just under the top edge in Panel's text color.
+//  Claude: a group box is just the Panel frame (Borders) on the client panel behind it, with
+//  its caption sitting on the top line: the Panel Body is drawn again over the line behind the
+//  text, so the frame looks broken there. The caption uses Panel's text color.
 //**********************************************************************************
 static void draw_group(canvas &cv, skn_file const &skn, rect_t const &rc, wchar_t const *caption)
 {
-   draw_panel(cv, skn, L"Panel", rc);
-   uint32_t fill = skn_resolve_body(skn, L"Panel", SKN_NORMAL).color[0] ;
+   rect_t client {0, CLIENT_Y, PICTURE_W, CLIENT_H} ;
+   skn_resolved_body panel = skn_resolve_body(skn, L"Panel", SKN_NORMAL) ;
+   draw_borders(cv, rc, skn_own_borders(skn, L"Panel", SKN_NORMAL));
+
+   int tw = cv.text_width(caption, false) ;
+   rect_t gap {rc.x + 6, rc.y - 7, tw + 6, 14} ;
+   draw_body_clipped(cv, client, panel, gap);
+
+   uint32_t fill = panel.color[0] ;
    uint32_t color = text_color_on(skn, L"Panel", nullptr, SKN_NORMAL, fill) ;
-   cv.draw_text(rect_t {rc.x + 8, rc.y + 3, rc.w - 16, 14}, caption, color, false);
+   cv.draw_text(rect_t {gap.x + 3, gap.y, tw + 2, gap.h}, caption, color, false);
 }
 
 //  Claude: a filled disc (or circle outline when drawn twice, outer then inner), one
@@ -477,7 +497,7 @@ static void draw_buttons_group(canvas &cv, skn_file const &skn)
    skn_state_t const states[3] = {SKN_NORMAL, SKN_CHECKED, SKN_DISABLED} ;
    wchar_t const *names[3] = {L"Normal", L"Checked", L"Disabled"} ;
    for (int row = 0; row < 3; row++) {
-      int y = BUTTONS_Y + 18 + row * ROW_STEP ;
+      int y = BUTTONS_Y + 16 + row * ROW_STEP ;
       draw_button(cv, skn, rect_t {10, y, 80, 24}, states[row], names[row]);
       draw_check_item(cv, skn, 0, 130, y + 6, states[row], row == 1, names[row]);
       draw_check_item(cv, skn, 1, 236, y + 6, states[row], row == 1, names[row]);
@@ -523,7 +543,7 @@ static void draw_editors_group(canvas &cv, skn_file const &skn)
    }
 
    //  list box
-   rect_t list {combo.x, LOWER_Y + 46, 150, 58} ;
+   rect_t list {combo.x, LOWER_Y + 46, 150, 54} ;
    uint32_t list_fill = draw_edit_area(cv, skn, list) ;
    rect_t item {list.x + 1, list.y + 1, list.w - 2, 18} ;
    skn_resolved_body sel = skn_resolve_body(skn, L"ListItem", SKN_CHECKED) ;
@@ -567,7 +587,8 @@ static void draw_misc_group(canvas &cv, skn_file const &skn)
    draw_body(cv, inner, skn_resolve_body(skn, L"ProgressBar", SKN_HOTTRACK));
    draw_borders(cv, bar, skn_own_borders(skn, L"ProgressBar", SKN_NORMAL));
    uint32_t pct = text_color_on(skn, L"ProgressBar", nullptr, SKN_NORMAL, skn_resolve_body(skn, L"ProgressBar", SKN_HOTTRACK).color[0]) ;
-   cv.draw_text(rect_t {bar.x + 4, bar.y, 60, bar.h}, L"30%", pct, false);
+   int pct_w = cv.text_width(L"30%", false) ;
+   cv.draw_text(rect_t {bar.x + (bar.w - pct_w) / 2, bar.y, pct_w + 2, bar.h}, L"30%", pct, false);
 }
 
 //**********************************************************************************
@@ -626,6 +647,7 @@ void draw_preview(canvas &cv, skn_file const &skn)
    draw_bar_row(cv, skn);
    draw_tabs(cv, skn);
    draw_file_list(cv, skn);
+   draw_panel(cv, skn, L"Panel", rect_t {0, CLIENT_Y, PICTURE_W, CLIENT_H});
    draw_buttons_group(cv, skn);
    draw_editors_group(cv, skn);
    draw_misc_group(cv, skn);

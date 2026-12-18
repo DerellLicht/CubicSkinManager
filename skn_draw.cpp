@@ -30,6 +30,8 @@ constexpr int BUTTONS_Y = 122 ;
 constexpr int BUTTONS_H = 102 ;
 constexpr int LOWER_Y = 226 ;
 constexpr int LOWER_H = 110 ;
+constexpr int STATUS_Y = 340 ;
+constexpr int STATUS_H = 32 ;
 
 constexpr uint32_t WHITE = 0xFFFFFFU ;
 constexpr uint32_t BLACK = 0x000000U ;
@@ -568,6 +570,53 @@ static void draw_misc_group(canvas &cv, skn_file const &skn)
    cv.draw_text(rect_t {bar.x + 4, bar.y, 60, bar.h}, L"30%", pct, false);
 }
 
+//**********************************************************************************
+//  Claude: the status bar: a normal panel and a disabled one with a separator between,
+//  and the resize grip (three rows of dots) at the right end. Text comes from StatusBar,
+//  else ToolbarItem; the disabled panel prefers a Disabled color of StatusBar itself, then
+//  ToolbarItem's Disabled color.
+//**********************************************************************************
+static void draw_status_bar(canvas &cv, skn_file const &skn)
+{
+   constexpr int GAP = 8 ;
+   rect_t bar {0, STATUS_Y, PICTURE_W, STATUS_H} ;
+   draw_panel(cv, skn, L"StatusBar", bar);
+   uint32_t fill = skn_resolve_body(skn, L"StatusBar", SKN_NORMAL).color[0] ;
+
+   wchar_t const *first = L"Status Panel" ;
+   wchar_t const *second = L"Disabled Status Panel" ;
+   int x = 6 ;
+   int first_w = cv.text_width(first, false) ;
+   cv.draw_text(rect_t {x, STATUS_Y, first_w + 2, STATUS_H}, first, text_color_on(skn, L"StatusBar", L"ToolbarItem", SKN_NORMAL, fill), false);
+   x += first_w + GAP ;
+
+   skn_resolved_body sep = skn_resolve_body(skn, L"Separator", SKN_NORMAL) ;
+   cv.fill_rect(rect_t {x, STATUS_Y + 6, 1, STATUS_H - 12}, sep.color[0]);
+   cv.fill_rect(rect_t {x + 1, STATUS_Y + 6, 1, STATUS_H - 12}, sep.color[1]);
+   x += 2 + GAP ;
+
+   uint32_t color = 0 ;
+   skn_section const *sec = skn_find_section(skn, L"StatusBar") ;
+   if (sec != nullptr && sec->state[SKN_DISABLED].text.set) {
+      color = sec->state[SKN_DISABLED].text.rgb ;
+   }
+   else if (!skn_find_text(skn, L"ToolbarItem", SKN_DISABLED, color)) {
+      color = text_color_on(skn, L"StatusBar", nullptr, SKN_DISABLED, fill) ;
+   }
+   cv.draw_text(rect_t {x, STATUS_Y, cv.text_width(second, false) + 2, STATUS_H}, second, color, false);
+
+   //  resize grip: dots in a triangle, bottom-right
+   skn_resolved_body grip = skn_resolve_body(skn, L"StatusBarGrip", SKN_NORMAL) ;
+   for (int row = 0; row < 3; row++) {
+      for (int col = 0; col + row < 3; col++) {
+         int gx = PICTURE_W - 6 - 4 * col ;
+         int gy = PICTURE_H - 6 - 4 * row ;
+         cv.fill_rect(rect_t {gx + 1, gy + 1, 2, 2}, grip.color[1]);
+         cv.fill_rect(rect_t {gx, gy, 2, 2}, grip.color[0]);
+      }
+   }
+}
+
 void draw_preview(canvas &cv, skn_file const &skn)
 {
    //  the window itself: its Body behind everything, so gaps between rows show it
@@ -580,6 +629,7 @@ void draw_preview(canvas &cv, skn_file const &skn)
    draw_buttons_group(cv, skn);
    draw_editors_group(cv, skn);
    draw_misc_group(cv, skn);
+   draw_status_bar(cv, skn);
 
    //  the frame around the whole window goes on last, over everything
    draw_borders(cv, rect_t {0, 0, PICTURE_W, PICTURE_H}, skn_own_borders(skn, L"Window", SKN_NORMAL));

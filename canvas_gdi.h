@@ -16,15 +16,17 @@ public:
    ~gdi_canvas() override ;
    gdi_canvas(gdi_canvas const &) = delete ;
    gdi_canvas &operator=(gdi_canvas const &) = delete ;
+   gdi_canvas(gdi_canvas &&) = delete ;
+   gdi_canvas &operator=(gdi_canvas &&) = delete ;
 
    //  false if Windows could not make the bitmap or fonts
-   bool ok() const { return dc != nullptr && bitmap != nullptr && normal_font != nullptr && bold_font != nullptr ; }
+   [[nodiscard]] bool ok() const { return dc != nullptr && bitmap != nullptr && normal_font != nullptr && bold_font != nullptr ; }
    //  the finished picture: 32-bit top-down pixels, width * 4 bytes per row.
    //  GDI does not set the alpha byte, so a reader must ignore it (see png_save.cpp).
    //  Call GdiFlush() before reading, so all drawing has reached the memory.
-   void const *get_bits() const { return bits ; }
-   int get_width() const { return width ; }
-   int get_height() const { return height ; }
+   [[nodiscard]] void const *get_bits() const { return bits ; }
+   [[nodiscard]] int get_width() const { return width ; }
+   [[nodiscard]] int get_height() const { return height ; }
 
    void fill_rect(rect_t const &rc, uint32_t color) override ;
    int text_width(wchar_t const *text, bool bold) override ;

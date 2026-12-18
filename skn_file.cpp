@@ -23,13 +23,17 @@ std::wstring skn_decode_text(std::vector<char> const &raw)
 {
    size_t len = raw.size() ;
    if (len == 0) {
-      return std::wstring() ;
+      return {} ;
    }
+   //  Claude: the bytes are inspected as unsigned values, so the cast is needed
+   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
    unsigned char const *bytes = reinterpret_cast<unsigned char const *>(raw.data());
 
    //  UTF-16 little-endian, with BOM
    if (len >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE) {
-      return std::wstring(reinterpret_cast<wchar_t const *>(bytes + 2), (len - 2) / 2);
+      //  Claude: the bytes after the BOM are UTF-16 already; Windows wchar_t is 16 bits
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+      return {reinterpret_cast<wchar_t const *>(bytes + 2), (len - 2) / 2};
    }
 
    size_t skip = 0 ;
@@ -37,7 +41,7 @@ std::wstring skn_decode_text(std::vector<char> const &raw)
       skip = 3 ;
    }
    if (len == skip) {
-      return std::wstring() ;
+      return {} ;
    }
    char const *src = raw.data() + skip ;
    int src_len = static_cast<int>(len - skip) ;
@@ -51,7 +55,7 @@ std::wstring skn_decode_text(std::vector<char> const &raw)
       flags = 0 ;
       wlen = MultiByteToWideChar(codepage, flags, src, src_len, nullptr, 0);
       if (wlen == 0) {
-         return std::wstring() ;
+         return {} ;
       }
    }
    std::wstring result(static_cast<size_t>(wlen), L'\0');

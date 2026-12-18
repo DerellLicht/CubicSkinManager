@@ -33,9 +33,6 @@ int _CRT_glob = 0 ;
 
 std::vector<ffdata> flist;
 
-//lint -esym(843, filecount)  Variable could be declared as const
-static uint filecount = 0 ;
-
 //  name of drive+path without filenames
 TCHAR base_path[MAX_FILE_LEN+1] ;
 unsigned base_len ;  //  length of base_path
@@ -91,8 +88,6 @@ int read_files(TCHAR const *filespec)
          fn_okay = true;
 
       if (fn_okay) {
-         filecount++;
-
          // console->dputsf(_T("%s\n"), fdata.cFileName);
          //****************************************************
          //  allocate and initialize the structure

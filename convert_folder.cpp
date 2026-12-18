@@ -29,12 +29,12 @@ static std::wstring lower_case(std::wstring s)
 static std::wstring ansi_to_wide(std::vector<char> const &raw)
 {
    if (raw.empty()) {
-      return std::wstring() ;
+      return {} ;
    }
    int src_len = static_cast<int>(raw.size()) ;
    int wlen = MultiByteToWideChar(CP_ACP, 0, raw.data(), src_len, nullptr, 0);
    if (wlen <= 0) {
-      return std::wstring() ;
+      return {} ;
    }
    std::wstring result(static_cast<size_t>(wlen), L'\0');
    MultiByteToWideChar(CP_ACP, 0, raw.data(), src_len, &result[0], wlen);
@@ -48,12 +48,12 @@ static std::wstring ansi_to_wide(std::vector<char> const &raw)
 static std::string wide_to_ansi(std::wstring const &text)
 {
    if (text.empty()) {
-      return std::string() ;
+      return {} ;
    }
    int src_len = static_cast<int>(text.size()) ;
    int blen = WideCharToMultiByte(CP_ACP, 0, text.c_str(), src_len, nullptr, 0, nullptr, nullptr);
    if (blen <= 0) {
-      return std::string() ;
+      return {} ;
    }
    std::string result(static_cast<size_t>(blen), '\0');
    WideCharToMultiByte(CP_ACP, 0, text.c_str(), src_len, &result[0], blen, nullptr, nullptr);
@@ -71,11 +71,13 @@ static std::vector<std::wstring> list_files(std::wstring const &folder, wchar_t 
    if (handle == INVALID_HANDLE_VALUE) {
       return names ;
    }
-   do {
+   bool more = true ;
+   while (more) {
       if ((fdata.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
          names.emplace_back(fdata.cFileName);
       }
-   } while (FindNextFileW(handle, &fdata) != 0);
+      more = FindNextFileW(handle, &fdata) != 0 ;
+   }
    FindClose(handle);
    return names ;
 }

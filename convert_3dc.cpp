@@ -646,15 +646,15 @@ static std::wstring build_skin(palette_t const &pal, std::wstring const &skin_na
    t.put(L"Tab", SKN_CHECKED_HOTTRACK, solid(tab_sel), thin_raised, hot_text);
 
    std::vector<std::wstring> sl ;
-   sl.push_back(L"[Skin]");
+   sl.emplace_back(L"[Skin]");
    sl.push_back(L"Name=" + skin_name);
    sl.push_back(L"ColorBtnFace=" + delphi_color(face));
-   sl.push_back(L"FloatingWindowBorderSize=4");
-   sl.push_back(L"OfficeIcons=0");
-   sl.push_back(L"OfficeMenu=0");
-   sl.push_back(L"OfficeStatusBar=0");
+   sl.emplace_back(L"FloatingWindowBorderSize=4");
+   sl.emplace_back(L"OfficeIcons=0");
+   sl.emplace_back(L"OfficeMenu=0");
+   sl.emplace_back(L"OfficeStatusBar=0");
    for (auto const &comp : COMPONENTS) {
-      sl.push_back(L"");
+      sl.emplace_back(L"");
       sl.push_back(std::wstring(L"[") + comp.name + L"]");
       for (int st = 0; st < SKN_STATE_COUNT; st++) {
          if ((comp.states & (1U << st)) != 0) {
@@ -668,8 +668,8 @@ static std::wstring build_skin(palette_t const &pal, std::wstring const &skin_na
    }
 
    //  CubicAdventurer's own section (CA-123): file list colors
-   sl.push_back(L"");
-   sl.push_back(L"[CubicAdventurer]");
+   sl.emplace_back(L"");
+   sl.emplace_back(L"[CubicAdventurer]");
    sl.push_back(L"WindowColor=" + delphi_color(window));
    sl.push_back(L"WindowTextColor=" + delphi_color(wtext));
 
@@ -740,7 +740,7 @@ std::wstring skin_name_from_text(std::wstring const &skn_text)
          return lower(trim_ws(lines[idx].substr(5)));
       }
    }
-   return std::wstring() ;
+   return {} ;
 }
 
 static bool same_palette(palette_t const &a, palette_t const &b)
@@ -900,6 +900,8 @@ void plan_conversion(std::vector<scheme_file> files, existing_skins const &exist
 
       std::wstring skin_name = sch.name ;
       if (taken.count(lower(skin_name)) > 0) {
+         //  Claude: runs once per renamed skin, so the extra temporary strings do not matter
+         // NOLINTNEXTLINE(performance-inefficient-string-concatenation)
          notes.push_back(L"note: a skin named '" + skin_name + L"' already exists or is built in; using '" +
                          skin_name + L" 3DC'");
          skin_name += L" 3DC" ;

@@ -21,9 +21,9 @@ static HFONT make_font(int weight)
 
 gdi_canvas::gdi_canvas(int w, int h) :
    width(w),
-   height(h)
+   height(h),
+   dc(CreateCompatibleDC(nullptr))
 {
-   dc = CreateCompatibleDC(nullptr);
    if (dc == nullptr) {
       return ;
    }

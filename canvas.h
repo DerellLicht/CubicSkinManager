@@ -21,7 +21,13 @@ struct rect_t {
 
 class canvas {
 public:
+   canvas() = default ;
    virtual ~canvas() = default ;
+   //  Claude: a canvas owns a drawing surface, so it is never copied or moved
+   canvas(canvas const &) = delete ;
+   canvas &operator=(canvas const &) = delete ;
+   canvas(canvas &&) = delete ;
+   canvas &operator=(canvas &&) = delete ;
    //  solid rectangle, clipped to the picture
    virtual void fill_rect(rect_t const &rc, uint32_t color) = 0 ;
    //  width in pixels of a text in the normal (or bold) picture font

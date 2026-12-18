@@ -35,13 +35,15 @@ static std::vector<std::wstring> list_skn_files(std::wstring const &folder)
    if (handle == INVALID_HANDLE_VALUE) {
       return names ;
    }
-   do {
+   bool more = true ;
+   while (more) {
       std::wstring name = fdata.cFileName ;
       bool is_skn = name.size() > 4 && _tcsicmp(name.c_str() + name.size() - 4, _T(".skn")) == 0 ;
       if ((fdata.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0 && is_skn) {
          names.push_back(name) ;
       }
-   } while (FindNextFileW(handle, &fdata) != 0);
+      more = FindNextFileW(handle, &fdata) != 0 ;
+   }
    FindClose(handle);
    return names ;
 }
@@ -84,6 +86,8 @@ fix_totals fix_skins_in_folder(std::wstring const &folder, bool write, std::vect
       std::wstring errmsg ;
       std::vector<char> raw ;
       if (!skn_read_bytes(path.c_str(), raw, errmsg)) {
+         //  Claude: runs once per unreadable file, so the extra temporary strings do not matter
+         // NOLINTNEXTLINE(performance-inefficient-string-concatenation)
          notes.push_back(L"[" + name + L"] FAILED, cannot read: " + errmsg) ;
          totals.failed++ ;
          continue ;

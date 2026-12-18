@@ -64,7 +64,7 @@ static std::string fmt(char const *format, ...)
    va_start(args, format);
    vsnprintf(buffer, sizeof(buffer), format, args);
    va_end(args);
-   return std::string(buffer) ;
+   return {buffer} ;
 }
 
 //**********************************************************************************
@@ -231,7 +231,7 @@ struct skin_text {
    std::vector<skin_section> sections ;
 
    explicit skin_text(std::string const &data) ;
-   std::string to_bytes() const ;
+   [[nodiscard]] std::string to_bytes() const ;
    skin_section *find_section(std::string const &name) ;
    bool get(std::string const &section, std::string const &key, std::string &value) ;
    void put(std::string const &section, std::string const &key, std::string const &value) ;
@@ -343,7 +343,7 @@ void skin_text::put(std::string const &section, std::string const &key, std::str
    skin_section *sec = find_section(section) ;
    if (sec == nullptr) {
       if (!sections.empty() && !trimmed(sections.back().lines.back()).empty()) {
-         sections.back().lines.push_back("") ;
+         sections.back().lines.emplace_back("") ;
       }
       sections.push_back(skin_section {section, std::vector<std::string> {"[" + section + "]"}}) ;
       sec = &sections.back() ;
@@ -388,7 +388,7 @@ std::string skin_text::skin_name()
    if (get("Skin", "Name", value)) {
       return value ;
    }
-   return std::string() ;
+   return {} ;
 }
 
 //**********************************************************************************
@@ -482,6 +482,8 @@ static unsigned replace_system_names(skin_text &skin)
             }
          }
          if (hits > 0) {
+            //  Claude: once per changed line, so the extra temporary strings do not matter
+            // NOLINTNEXTLINE(performance-inefficient-string-concatenation)
             line = key + "=" + out ;
             count += hits ;
          }
@@ -547,7 +549,7 @@ static rgb_entry read_entry(bool present, std::string const &value)
       }
       pos = comma + 1 ;
    }
-   entry.type = parts[0].empty() ? 0 : atoi(parts[0].c_str()) ;
+   entry.type = parts[0].empty() ? 0 : static_cast<int>(strtol(parts[0].c_str(), nullptr, 10)) ;
    for (size_t idx = 1; idx < parts.size() && idx <= 4; idx++) {
       uint32_t color = 0 ;
       if (parse_color(parts[idx], color)) {

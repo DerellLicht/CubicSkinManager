@@ -28,6 +28,8 @@ static bool find_png_encoder(CLSID &clsid)
       return false ;
    }
    std::vector<char> buffer(bytes) ;
+   //  Claude: GDI+ fills a raw byte buffer with variable-size records; the cast is unavoidable
+   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
    Gdiplus::ImageCodecInfo *info = reinterpret_cast<Gdiplus::ImageCodecInfo *>(&buffer[0]) ;
    if (Gdiplus::GetImageEncoders(count, bytes, info) != Gdiplus::Ok) {
       return false ;
@@ -62,8 +64,10 @@ static bool write_png_file(gdi_canvas const &cv, wchar_t const *file, std::wstri
          //  Claude: the pixels are read as 32bppRGB, which ignores the alpha byte; GDI
          //  leaves it zero, and reading it as ARGB would save a see-through picture.
          GdiFlush();
-         Gdiplus::Bitmap bitmap(cv.get_width(), cv.get_height(), cv.get_width() * 4, PixelFormat32bppRGB,
-            const_cast<BYTE *>(static_cast<BYTE const *>(cv.get_bits()))) ;
+         //  Claude: the Bitmap constructor wants a non-const pointer but only reads the pixels
+         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+         BYTE *pixels = const_cast<BYTE *>(static_cast<BYTE const *>(cv.get_bits())) ;
+         Gdiplus::Bitmap bitmap(cv.get_width(), cv.get_height(), cv.get_width() * 4, PixelFormat32bppRGB, pixels) ;
          Gdiplus::Status status = bitmap.Save(file, &png_clsid, nullptr) ;
          if (status == Gdiplus::Ok) {
             okay = true ;

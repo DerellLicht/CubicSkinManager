@@ -19,6 +19,10 @@ constexpr int BAR_H = 26 ;
 constexpr int MENUBAR_W = 122 ;
 constexpr int TABS_Y = 56 ;
 constexpr int TABS_H = 24 ;
+constexpr int LIST_Y = 82 ;
+constexpr int HEADER_H = 18 ;
+constexpr int LIST_H = 36 ;
+constexpr int NAME_COL_W = 200 ;
 
 constexpr uint32_t WHITE = 0xFFFFFFU ;
 constexpr uint32_t BLACK = 0x000000U ;
@@ -348,6 +352,30 @@ static void draw_tabs(canvas &cv, skn_file const &skn)
    cv.draw_text(rect_t {un.x + TAB_PAD, un.y, un.w, un.h}, un_text, text_color_on(skn, L"TabToolbar", L"ToolbarItem", SKN_NORMAL, fill), false);
 }
 
+//**********************************************************************************
+//  Claude: row 4: the column header (Name, Size; the Header Normal look) and one row of
+//  the file list in WindowColor / WindowTextColor (white and black if the skin has none).
+//  No selected row.
+//**********************************************************************************
+static void draw_file_list(canvas &cv, skn_file const &skn)
+{
+   constexpr int TEXT_X = 4 ;
+   uint32_t window_color = skn_window_color(skn) ;
+   uint32_t window_text = skn_window_text_color(skn) ;
+   cv.fill_rect(rect_t {0, LIST_Y, PICTURE_W, LIST_H}, window_color);
+   cv.draw_text(rect_t {TEXT_X, LIST_Y + HEADER_H, NAME_COL_W - TEXT_X, LIST_H - HEADER_H}, L"Window text (WindowColor)", window_text, false);
+   cv.draw_text(rect_t {NAME_COL_W + TEXT_X, LIST_Y + HEADER_H, PICTURE_W - NAME_COL_W - TEXT_X, LIST_H - HEADER_H}, L"1,234", window_text, false);
+
+   uint32_t fill = skn_resolve_body(skn, L"Header", SKN_NORMAL).color[0] ;
+   uint32_t color = text_color_on(skn, L"Header", nullptr, SKN_NORMAL, fill) ;
+   rect_t name_col {0, LIST_Y, NAME_COL_W, HEADER_H} ;
+   rect_t size_col {NAME_COL_W, LIST_Y, PICTURE_W - NAME_COL_W, HEADER_H} ;
+   draw_panel(cv, skn, L"Header", name_col);
+   draw_panel(cv, skn, L"Header", size_col);
+   cv.draw_text(rect_t {TEXT_X, LIST_Y, NAME_COL_W - TEXT_X, HEADER_H}, L"Name", color, false);
+   cv.draw_text(rect_t {NAME_COL_W + TEXT_X, LIST_Y, PICTURE_W - NAME_COL_W - TEXT_X, HEADER_H}, L"Size", color, false);
+}
+
 void draw_preview(canvas &cv, skn_file const &skn)
 {
    //  the window itself: its Body behind everything, so gaps between rows show it
@@ -356,6 +384,7 @@ void draw_preview(canvas &cv, skn_file const &skn)
    draw_title_bar(cv, skn);
    draw_bar_row(cv, skn);
    draw_tabs(cv, skn);
+   draw_file_list(cv, skn);
 
    //  the frame around the whole window goes on last, over everything
    draw_borders(cv, rect_t {0, 0, PICTURE_W, PICTURE_H}, skn_own_borders(skn, L"Window", SKN_NORMAL));

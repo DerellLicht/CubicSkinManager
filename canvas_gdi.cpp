@@ -5,13 +5,13 @@
 
 #include "canvas_gdi.h"
 
-//  Claude: picture text is 13 pixels high (about 10 pt at 96 dpi) in a fixed size, whatever
+//  Claude: picture text is 12 pixels high (9 pt at 96 dpi) in a fixed size, whatever
 //  the user's display scaling, so every picture comes out the same on every PC.
 //  The face is a sturdy one because the pictures are shrunk when shown in CA. To try another,
-//  change FONT_FACE (Segoe UI Semibold is lighter, Verdana heavier and wider; Calibri is
-//  lighter still) and FONT_HEIGHT.
-constexpr int FONT_HEIGHT = -13 ;
-constexpr wchar_t const *FONT_FACE = L"Tahoma" ;
+//  change FONT_FACE (Tahoma is narrower, Segoe UI Semibold lighter) and FONT_HEIGHT.
+//  Verdana is wide: at 13 pixels "List Item 1 (selected)" would no longer fit its list box.
+constexpr int FONT_HEIGHT = -12 ;
+constexpr wchar_t const *FONT_FACE = L"Verdana" ;
 
 static HFONT make_font(int weight)
 {

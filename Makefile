@@ -16,7 +16,7 @@ else
 CFLAGS = -Wall -O3 -c
 LFLAGS = -s -O3
 endif
-CFLAGS += -Weffc++
+# CFLAGS += -Weffc++
 CFLAGS += -Wno-write-strings
 
 ifeq ($(USE_UNICODE),YES)

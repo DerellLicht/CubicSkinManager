@@ -123,6 +123,27 @@ uint32_t skn_resolve_text(skn_file const &skn, wchar_t const *control, skn_state
    return BLACK ;
 }
 
+bool skn_own_body(skn_file const &skn, wchar_t const *control, skn_state_t state, skn_resolved_body &out)
+{
+   skn_section const *sec = skn_find_section(skn, control) ;
+   if (sec == nullptr) {
+      return false ;
+   }
+   skn_fill const &own = sec->state[static_cast<size_t>(state)].body ;
+   if (!body_assigned(own)) {
+      return false ;
+   }
+   out.type = own.type ;
+   uint32_t previous = own.color[0].rgb ;
+   for (size_t idx = 0; idx < out.color.size(); idx++) {
+      if (own.color[idx].set) {
+         previous = own.color[idx].rgb ;
+      }
+      out.color[idx] = previous ;
+   }
+   return true ;
+}
+
 skn_fill skn_own_borders(skn_file const &skn, wchar_t const *control, skn_state_t state)
 {
    skn_section const *sec = skn_find_section(skn, control) ;

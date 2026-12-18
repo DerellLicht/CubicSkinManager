@@ -32,6 +32,9 @@ struct skn_resolved_body {
 bool skn_find_body(skn_file const &skn, wchar_t const *control, skn_state_t state, skn_resolved_body &out);
 bool skn_find_text(skn_file const &skn, wchar_t const *control, skn_state_t state, uint32_t &out);
 
+//  Claude: the state's own Body line only (no Normal fallback); false if it has none.
+bool skn_own_body(skn_file const &skn, wchar_t const *control, skn_state_t state, skn_resolved_body &out);
+
 //  Claude: the state's own Borders line, with no fallback; .present is false if there is none.
 skn_fill skn_own_borders(skn_file const &skn, wchar_t const *control, skn_state_t state);
 

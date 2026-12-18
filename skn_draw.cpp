@@ -17,6 +17,8 @@ constexpr int TITLE_H = 28 ;
 constexpr int BAR_Y = 28 ;
 constexpr int BAR_H = 26 ;
 constexpr int MENUBAR_W = 122 ;
+constexpr int TABS_Y = 56 ;
+constexpr int TABS_H = 24 ;
 
 constexpr uint32_t WHITE = 0xFFFFFFU ;
 constexpr uint32_t BLACK = 0x000000U ;
@@ -310,6 +312,42 @@ static void draw_bar_row(canvas &cv, skn_file const &skn)
    draw_item(cv, skn, L"ToolbarItem", SKN_DISABLED, L"Disabled", x, bar_fill);
 }
 
+//**********************************************************************************
+//  Claude: row 3: the tab strip (TabToolbar) with the selected tab ("Controls", the
+//  Tab Checked look) and an unselected one ("Panels"). The unselected tab's text comes
+//  from TabToolbar, else ToolbarItem; Tab's own Normal Body/Borders are used only if the
+//  skin gives them.
+//**********************************************************************************
+static void draw_tabs(canvas &cv, skn_file const &skn)
+{
+   constexpr int TAB_PAD = 9 ;
+   draw_panel(cv, skn, L"TabToolbar", rect_t {0, TABS_Y, PICTURE_W, TABS_H});
+   uint32_t strip_fill = skn_resolve_body(skn, L"TabToolbar", SKN_NORMAL).color[0] ;
+
+   //  selected tab
+   wchar_t const *sel_text = L"Controls" ;
+   rect_t sel {0, TABS_Y, cv.text_width(sel_text, false) + 2 * TAB_PAD, TABS_H} ;
+   skn_resolved_body body ;
+   uint32_t fill = strip_fill ;
+   if (skn_find_body(skn, L"Tab", SKN_CHECKED, body)) {
+      draw_body(cv, sel, body);
+      fill = body.color[0] ;
+   }
+   draw_borders(cv, sel, skn_own_borders(skn, L"Tab", SKN_CHECKED));
+   cv.draw_text(rect_t {sel.x + TAB_PAD, sel.y, sel.w, sel.h}, sel_text, text_color_on(skn, L"Tab", nullptr, SKN_CHECKED, fill), false);
+
+   //  unselected tab, a little shorter than the selected one
+   wchar_t const *un_text = L"Panels" ;
+   rect_t un {sel.w, TABS_Y + 2, cv.text_width(un_text, false) + 2 * TAB_PAD, TABS_H - 2} ;
+   fill = strip_fill ;
+   if (skn_own_body(skn, L"Tab", SKN_NORMAL, body)) {
+      draw_body(cv, un, body);
+      fill = body.color[0] ;
+   }
+   draw_borders(cv, un, skn_own_borders(skn, L"Tab", SKN_NORMAL));
+   cv.draw_text(rect_t {un.x + TAB_PAD, un.y, un.w, un.h}, un_text, text_color_on(skn, L"TabToolbar", L"ToolbarItem", SKN_NORMAL, fill), false);
+}
+
 void draw_preview(canvas &cv, skn_file const &skn)
 {
    //  the window itself: its Body behind everything, so gaps between rows show it
@@ -317,6 +355,7 @@ void draw_preview(canvas &cv, skn_file const &skn)
 
    draw_title_bar(cv, skn);
    draw_bar_row(cv, skn);
+   draw_tabs(cv, skn);
 
    //  the frame around the whole window goes on last, over everything
    draw_borders(cv, rect_t {0, 0, PICTURE_W, PICTURE_H}, skn_own_borders(skn, L"Window", SKN_NORMAL));

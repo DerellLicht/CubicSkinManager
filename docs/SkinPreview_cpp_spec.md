@@ -126,10 +126,10 @@ exception to "never overwrite a `.skn`", so it writes only when asked.
 **Open questions**
 1. Decided: `-x` = test run, reports what would change and writes nothing; `-xw` = does it.
    (`-w` is not a switch of its own; it only means something after `-x`.)
-2. Keep a backup of each changed skin (`Name.skn.bak`), or rely on your own copies?
-3. Skins from the converter have 269 of the 332 lines a skin can hold (states no control uses are
-   left out, as in the Delphi tool). Should the fix add the others, or is that never needed?
-4. Is step 3 (`contrast`) wanted, or do you keep text colors as the skin author chose them?
+2. Decided: no backup files. `-x` shows exactly what would change first.
+3. Decided: the lines a skin lacks for states no control uses are not added.
+4. Decided: `contrast` is fix step 3 (Python `skn_colors.py contrast` is the model). It lists first
+   under `-x`, and writes only with `-xw`.
 
 ## Future plans
 Possibly a switch that builds a contact sheet of a folder.

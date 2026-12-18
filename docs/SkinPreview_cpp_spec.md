@@ -108,11 +108,11 @@ exception to "never overwrite a `.skn`", so it writes only when asked.
 
 | Old tool | What it did | In CSM |
 |---|---|---|
-| `fix_skin_colors.py` | adds each missing text color as the classic Windows value; turns Windows color names (`clBtnFace`...) into literal colors; notes text that is hard to read (contrast under 3:1) | fix step 1 |
+| `fix_skin_colors.py` | adds each missing text color as the classic Windows value; turns Windows color names (`clBtnFace`...) into literal colors | fix step 1 |
 | `fix_skin_hover.py` | where `HotTrack` is missing, the same as `Normal`, or too close, makes the fill lighter or darker than `Normal` and copies the `Normal` frame (CA-143) | fix step 2 |
 | `3dc2skn.py` | converts `.3dc` / `.3dl` | done: the converter (deprecated) |
 | `update.skin.images.cmd` | `SkinPreview.exe Skins /stale` | done: `CubicSkinManager Skins -s` |
-| `skn_colors.py` | interactive editor: `list`, `replace`, `set`, `rename`, `contrast` | stays Python; only `contrast` might become fix step 3 |
+| `skn_colors.py` | interactive editor: `list`, `replace`, `set`, `rename`, `contrast` | stays Python (including `contrast`) |
 | `make_reference_skin.py` | makes `CA Reference.skn` and looks colors up | stays Python |
 
 **Rules (same as the old scripts)**
@@ -128,8 +128,9 @@ exception to "never overwrite a `.skn`", so it writes only when asked.
    (`-w` is not a switch of its own; it only means something after `-x`.)
 2. Decided: no backup files. `-x` shows exactly what would change first.
 3. Decided: the lines a skin lacks for states no control uses are not added.
-4. Decided: `contrast` is fix step 3 (Python `skn_colors.py contrast` is the model). It lists first
-   under `-x`, and writes only with `-xw`.
+4. Decided (reversed 2026-12-18): no contrast step. Some skins use dark-on-dark text by design
+   (Army Green), so a bulk change would damage them; letting the user pick a replacement color is
+   out of scope. `skn_colors.py contrast` stays a Python tool for looking at the list.
 
 ## Future plans
 Possibly a switch that builds a contact sheet of a folder.

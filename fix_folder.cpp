@@ -106,8 +106,7 @@ fix_totals fix_skins_in_folder(std::wstring const &folder, bool write, std::vect
       std::wstring head = L"[" + name + L"] " + (write ? L"fixed: " : L"would fix: ") ;
       head += std::to_wstring(res.text_added) + L" text colors added, " ;
       head += std::to_wstring(res.names_replaced) + L" Windows color names replaced, " ;
-      head += std::to_wstring(res.hover_fixed) + L" mouse-over looks added, " ;
-      head += std::to_wstring(res.text_contrast) + L" text colors made readable" ;
+      head += std::to_wstring(res.hover_fixed) + L" mouse-over looks added" ;
       notes.push_back(head) ;
       for (std::string const &line : res.notes) {
          notes.push_back(L"   " + widen(line)) ;

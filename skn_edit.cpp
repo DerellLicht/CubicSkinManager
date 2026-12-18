@@ -192,12 +192,6 @@ static std::string file_color(uint32_t value)
    return fmt("$00%06X", static_cast<unsigned>(value & 0xFFFFFFU)) ;
 }
 
-static std::string web_color(uint32_t value)
-{
-   return fmt("#%02X%02X%02X", static_cast<unsigned>(value & 0xFFU), static_cast<unsigned>((value >> 8) & 0xFFU),
-      static_cast<unsigned>((value >> 16) & 0xFFU)) ;
-}
-
 //  WCAG relative luminance, 0 (black) to 1 (white)
 static double luminance(uint32_t color)
 {
@@ -702,120 +696,6 @@ static bool fix_hover_of(skin_text &skin, std::string const &comp, std::vector<s
 }
 
 //**********************************************************************************
-//  Claude: step 3 - text that is hard to read on its fill (WCAG contrast under 3:1) becomes
-//  black or white, whichever reads better. Disabled text is left alone. A gradient fill is
-//  judged by its worse end.
-//**********************************************************************************
-constexpr double MIN_CONTRAST = 3.0 ;
-
-//  Claude: where a text color is drawn when its own component has no fill
-static std::string surface_of(std::string const &comp)
-{
-   static std::map<std::string, std::string> const surfaces = {
-      {"ToolbarItem", "Toolbar"}, {"MenuBarItem", "MenuBar"}, {"MenuItem", "Popup"}, {"Tab", "TabToolbar"},
-      {"Label", "Panel"}, {"ListItem", "Panel"}, {"StatusBar", "StatusBar"}, {"TabToolbar", "TabToolbar"}
-   } ;
-   auto found = surfaces.find(comp) ;
-   return (found == surfaces.end()) ? comp : found->second ;
-}
-
-//  Claude: the color(s) a text sits on: this state's body, else Normal's, else the surface's.
-//  A gradient body gives both of its colors. Empty when no fill is known.
-static std::vector<uint32_t> fills_of(skin_text &skin, std::string const &comp, std::string const &state)
-{
-   std::string candidates[3][2] = {{comp, state}, {comp, "Normal"}, {surface_of(comp), "Normal"}} ;
-   for (auto const &cand : candidates) {
-      std::string body ;
-      if (!skin.get(cand[0], cand[1] + ".Body", body) || body.empty()) {
-         continue ;
-      }
-      std::vector<std::string> toks ;
-      size_t pos = 0 ;
-      while (true) {
-         size_t comma = body.find(',', pos) ;
-         toks.push_back(trimmed(body.substr(pos, comma == std::string::npos ? std::string::npos : comma - pos))) ;
-         if (comma == std::string::npos) {
-            break ;
-         }
-         pos = comma + 1 ;
-      }
-      while (toks.size() < 6) {
-         toks.push_back("clNone") ;
-      }
-      uint32_t first = 0 ;
-      if (!parse_color(toks[1], first)) {
-         continue ;
-      }
-      std::vector<uint32_t> found {first} ;
-      uint32_t second = 0 ;
-      if (toks[0] != "0" && !toks[0].empty() && parse_color(toks[2], second)) {
-         found.push_back(second) ;
-      }
-      return found ;
-   }
-   return std::vector<uint32_t>() ;
-}
-
-static double worst_ratio(uint32_t text, std::vector<uint32_t> const &fills)
-{
-   double worst = 1000.0 ;
-   for (uint32_t fill : fills) {
-      worst = std::min(worst, contrast_of(text, fill)) ;
-   }
-   return worst ;
-}
-
-static unsigned fix_contrast(skin_text &skin, std::vector<std::string> &notes)
-{
-   static char const * const comps[] = {
-      "ToolbarItem", "MenuBarItem", "MenuItem", "Button", "CheckBox", "RadioButton", "EditButton", "EditFrame",
-      "Header", "Label", "ListItem", "Tab", "StatusBar", "DockablePanelTitleBar", "WindowTitleBar", "MenuBar", "Window"
-   } ;
-   unsigned changed = 0 ;
-   for (char const *comp : comps) {
-      for (char const *state : all_states) {
-         if (std::string(state) == "Disabled") {
-            continue ;
-         }
-         std::string text_value ;
-         if (!skin.get(comp, std::string(state) + ".TextColor", text_value)) {
-            continue ;
-         }
-         uint32_t text = 0 ;
-         if (!parse_color(text_value, text)) {
-            continue ;
-         }
-         std::vector<uint32_t> fills = fills_of(skin, comp, state) ;
-         if (fills.empty()) {
-            continue ;
-         }
-         double ratio = worst_ratio(text, fills) ;
-         if (ratio >= MIN_CONTRAST) {
-            continue ;
-         }
-         uint32_t best = (worst_ratio(0x000000U, fills) >= worst_ratio(0xFFFFFFU, fills)) ? 0x000000U : 0xFFFFFFU ;
-         double best_ratio = worst_ratio(best, fills) ;
-         if (best_ratio <= ratio) {
-            continue ;
-         }
-         skin.put(comp, std::string(state) + ".TextColor", color_text(best));
-         std::string fill_text ;
-         for (size_t idx = 0; idx < fills.size(); idx++) {
-            fill_text += (idx > 0 ? "/" : "") + web_color(fills[idx]) ;
-         }
-         std::string note = fmt("[%s] %s.TextColor: %s on %s is %.1f:1 -> %s (%.1f:1)", comp, state,
-            web_color(text).c_str(), fill_text.c_str(), ratio, web_color(best).c_str(), best_ratio) ;
-         if (std::string(comp) == "Tab" && std::string(state) == "Normal") {
-            note += "  (tabs on a tab bar use TabToolbar.Normal.TextColor instead)" ;
-         }
-         notes.push_back(note) ;
-         changed++ ;
-      }
-   }
-   return changed ;
-}
-
-//**********************************************************************************
 //  Claude: skins CA has built in (SpTBXLib registers them; a file with the same name is
 //  ignored, so its .skn exists only for the picture), and Windows Classic, which is meant to
 //  follow the Windows colors. Both are left alone.
@@ -850,7 +730,6 @@ skn_fix_result skn_fix_bytes(std::string const &original, std::string &fixed)
    if (fix_hover_of(skin, "Button", result.notes)) {
       result.hover_fixed++ ;
    }
-   result.text_contrast = fix_contrast(skin, result.notes) ;
 
    std::string new_bytes = skin.to_bytes() ;
    if (new_bytes != original) {

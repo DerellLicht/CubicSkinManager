@@ -128,7 +128,7 @@ static void usage()
    console->dputsf(L"-f = remakes all (forces -p, clears -s)\n");
    console->dputsf(L"-x = test run of the fix: lists what would change in each existing .skn, writes nothing\n");
    console->dputsf(L"-xw = fixes the existing .skn files (Windows color names, missing text colors,\n");
-   console->dputsf(L"      button mouse-over look, unreadable text); combine with -s to remake pictures\n");
+   console->dputsf(L"      button mouse-over look); combine with -s to remake pictures\n");
    console->dputsf(L"-h = shows help (default, if no options specified)\n");
 
    console->dputsf(L"\n");

@@ -37,6 +37,22 @@ struct ffdata
     ffdata(DWORD sattrib, FILETIME sft, ULONGLONG sfsize, std::wstring sfilename, bool sdirflag );
 } ;
 
-//  ext_lookup.cpp
-int print_media_info(ffdata& ftemp);
+//  Claude: which pictures to make (the -p, -s and -f switches)
+enum png_mode {
+   PNG_MISSING,   // -p: only if the .skn has no .png yet
+   PNG_STALE,     // -s: also if the .png is more than 2 seconds older than the .skn
+   PNG_ALL        // -f: every .skn
+};
+
+//  Claude: what happened to one file
+enum png_result {
+   PNG_NOT_A_SKIN,
+   PNG_MADE,
+   PNG_UP_TO_DATE,
+   PNG_FAILED
+};
+
+//  file_handler.cpp: makes the .png for one file in the folder, if it is a .skn that needs one,
+//  and prints one console line about it
+png_result make_png_for(ffdata const &file, png_mode mode);
 

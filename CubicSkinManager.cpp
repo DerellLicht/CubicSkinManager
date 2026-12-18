@@ -177,13 +177,9 @@ int main() // NOLINT
 // static std::wstring file_spec(L"");
 static std::wstring file_spec ;
 
-//  Most likely we don't actually need all three of these fields,
-//  I just created them here in order to get command-line parsing done
-// NOLINTBEGIN(clang-diagnostic-unused-but-set-global)
 static bool gen_png_files = false ;       // -p
 static bool gen_stale_png_files = false ; // -s
 static bool gen_all_png_files = false ;   // -f
-// NOLINTEND(clang-diagnostic-unused-but-set-global)
 
 int wmain(int argc, wchar_t * argv[])
 {
@@ -273,16 +269,34 @@ int wmain(int argc, wchar_t * argv[])
          // strerror(-result));
       return 1 ;
    }
-   console->dputsf(_T("filespec: %s, fcount: %u\n"), file_spec.c_str(), filecount);
-   if (filecount > 0) {
-      console->dputsf(L"\n");
-      for(auto &file : flist)
-      {
-         // use_struct(file);
-         print_media_info(file);
+   //  Claude: step 2: the preview pictures. -f beats -s, which beats plain -p.
+   png_mode mode = PNG_MISSING ;
+   if (gen_all_png_files) {
+      mode = PNG_ALL ;
+   }
+   else if (gen_stale_png_files) {
+      mode = PNG_STALE ;
+   }
+   unsigned made = 0 ;
+   unsigned up_to_date = 0 ;
+   unsigned failed = 0 ;
+   for (auto const &file : flist) {
+      switch (make_png_for(file, mode)) {
+      case PNG_MADE:
+         made++ ;
+         break ;
+      case PNG_UP_TO_DATE:
+         up_to_date++ ;
+         break ;
+      case PNG_FAILED:
+         failed++ ;
+         break ;
+      default:
+         break ;
       }
-   }  //lint !e681 !e42 !e529
-   
+   }
+   console->dputsf(_T("pictures: %u made, %u up to date, %u failed\n"), made, up_to_date, failed);
+
    console->dputsf(L"\n");
    return 0;
 }

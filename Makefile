@@ -40,13 +40,13 @@ IFLAGS += -DNOMAKEDEPEND
 
 CPPSRC=CubicSkinManager.cpp file_handler.cpp skn_parse.cpp skn_file.cpp \
 convert_3dc.cpp convert_folder.cpp \
-color_util.cpp skn_resolve.cpp skn_draw.cpp canvas_gdi.cpp \
+color_util.cpp skn_resolve.cpp skn_draw.cpp canvas_gdi.cpp png_save.cpp \
 der_libs/conio_min.cpp \
 der_libs/common_funcs.cpp \
 der_libs/common_win.cpp \
 der_libs/qualify.cpp 
 
-LIBS=-lshlwapi -lgdi32 -lcomdlg32
+LIBS=-lshlwapi -lgdi32 -lgdiplus -lcomdlg32
 
 OBJS = $(CPPSRC:.cpp=.o)
 
@@ -113,7 +113,7 @@ CubicSkinManager.o: version.h
 CubicSkinManager.o: der_libs/common.h der_libs/conio_min.h CubicSkinManager.h
 CubicSkinManager.o: der_libs/qualify.h convert_3dc.h
 file_handler.o: der_libs/common.h der_libs/commonw.h der_libs/conio_min.h
-file_handler.o: CubicSkinManager.h skn.h
+file_handler.o: CubicSkinManager.h skn.h skn_draw.h canvas_gdi.h png_save.h
 skn_parse.o: skn.h
 skn_file.o: der_libs/common.h skn.h
 convert_3dc.o: skn.h convert_3dc.h color_util.h
@@ -121,6 +121,7 @@ color_util.o: color_util.h
 skn_resolve.o: skn.h skn_resolve.h color_util.h
 skn_draw.o: skn.h skn_draw.h skn_resolve.h canvas.h color_util.h
 canvas_gdi.o: canvas_gdi.h canvas.h
+png_save.o: der_libs/common.h png_save.h canvas_gdi.h canvas.h
 convert_folder.o: der_libs/common.h skn.h convert_3dc.h
 der_libs/conio_min.o: der_libs/common.h der_libs/conio_min.h
 der_libs/common_funcs.o: der_libs/common.h

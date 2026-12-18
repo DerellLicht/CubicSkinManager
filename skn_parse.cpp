@@ -1,0 +1,429 @@
+//**********************************************************************************
+//  Copyright (c) 2026 Derell Licht
+//  skn_parse - turn the text of a .skn skin file into a skn_file structure.
+//  No WinAPI in this file on purpose, so the parser can be tested on any system.
+//**********************************************************************************
+
+#include <cstdlib>
+#include <cwctype>
+
+#include "skn.h"
+
+constexpr uint32_t SYSTEM_COLOR_FLAG = 0x80000000U;
+constexpr uint32_t NO_COLOR          = 0xFFFFFFFFU;
+
+constexpr uint32_t rgb_val(uint32_t r, uint32_t g, uint32_t b)
+{
+   return r | (g << 8) | (b << 16);
+}
+
+//  Claude: classic (Windows 95 style) values for the Windows system colors, indexed by
+//  the same numbers as GetSysColor().  Fixed on purpose: the preview must look the
+//  same on every PC, whatever theme it runs.  Index 25 is unused.
+static uint32_t const classic_colors[31] = {
+   rgb_val(0xC0, 0xC0, 0xC0),   //  0 clScrollBar
+   rgb_val(0x00, 0x80, 0x80),   //  1 clBackground
+   rgb_val(0x00, 0x00, 0x80),   //  2 clActiveCaption
+   rgb_val(0x80, 0x80, 0x80),   //  3 clInactiveCaption
+   rgb_val(0xC0, 0xC0, 0xC0),   //  4 clMenu
+   rgb_val(0xFF, 0xFF, 0xFF),   //  5 clWindow
+   rgb_val(0x00, 0x00, 0x00),   //  6 clWindowFrame
+   rgb_val(0x00, 0x00, 0x00),   //  7 clMenuText
+   rgb_val(0x00, 0x00, 0x00),   //  8 clWindowText
+   rgb_val(0xFF, 0xFF, 0xFF),   //  9 clCaptionText
+   rgb_val(0xC0, 0xC0, 0xC0),   // 10 clActiveBorder
+   rgb_val(0xC0, 0xC0, 0xC0),   // 11 clInactiveBorder
+   rgb_val(0x80, 0x80, 0x80),   // 12 clAppWorkSpace
+   rgb_val(0x00, 0x00, 0x80),   // 13 clHighlight
+   rgb_val(0xFF, 0xFF, 0xFF),   // 14 clHighlightText
+   rgb_val(0xC0, 0xC0, 0xC0),   // 15 clBtnFace
+   rgb_val(0x80, 0x80, 0x80),   // 16 clBtnShadow
+   rgb_val(0x80, 0x80, 0x80),   // 17 clGrayText
+   rgb_val(0x00, 0x00, 0x00),   // 18 clBtnText
+   rgb_val(0xC0, 0xC0, 0xC0),   // 19 clInactiveCaptionText
+   rgb_val(0xFF, 0xFF, 0xFF),   // 20 clBtnHighlight
+   rgb_val(0x00, 0x00, 0x00),   // 21 cl3DDkShadow
+   rgb_val(0xC0, 0xC0, 0xC0),   // 22 cl3DLight
+   rgb_val(0x00, 0x00, 0x00),   // 23 clInfoText
+   rgb_val(0xFF, 0xFF, 0xE1),   // 24 clInfoBk
+   NO_COLOR,                    // 25 (unused)
+   rgb_val(0x00, 0x00, 0x80),   // 26 clHotLight
+   rgb_val(0x10, 0x84, 0xD0),   // 27 clGradientActiveCaption
+   rgb_val(0xB9, 0xD1, 0xEA),   // 28 clGradientInactiveCaption
+   rgb_val(0x00, 0x00, 0x80),   // 29 clMenuHighlight
+   rgb_val(0xC0, 0xC0, 0xC0)    // 30 clMenuBar
+};
+
+//  Claude: color names as the Delphi tool writes them.  value is either a literal
+//  0x00BBGGRR, or SYSTEM_COLOR_FLAG | system-color index (Delphi's own encoding).
+struct color_name {
+   wchar_t const *name;
+   uint32_t value;
+};
+
+static color_name const color_names[] = {
+   {L"clBlack",   rgb_val(0x00, 0x00, 0x00)},
+   {L"clMaroon",  rgb_val(0x80, 0x00, 0x00)},
+   {L"clGreen",   rgb_val(0x00, 0x80, 0x00)},
+   {L"clOlive",   rgb_val(0x80, 0x80, 0x00)},
+   {L"clNavy",    rgb_val(0x00, 0x00, 0x80)},
+   {L"clPurple",  rgb_val(0x80, 0x00, 0x80)},
+   {L"clTeal",    rgb_val(0x00, 0x80, 0x80)},
+   {L"clGray",    rgb_val(0x80, 0x80, 0x80)},
+   {L"clSilver",  rgb_val(0xC0, 0xC0, 0xC0)},
+   {L"clRed",     rgb_val(0xFF, 0x00, 0x00)},
+   {L"clLime",    rgb_val(0x00, 0xFF, 0x00)},
+   {L"clYellow",  rgb_val(0xFF, 0xFF, 0x00)},
+   {L"clBlue",    rgb_val(0x00, 0x00, 0xFF)},
+   {L"clFuchsia", rgb_val(0xFF, 0x00, 0xFF)},
+   {L"clAqua",    rgb_val(0x00, 0xFF, 0xFF)},
+   {L"clLtGray",  rgb_val(0xC0, 0xC0, 0xC0)},
+   {L"clDkGray",  rgb_val(0x80, 0x80, 0x80)},
+   {L"clWhite",   rgb_val(0xFF, 0xFF, 0xFF)},
+   {L"clMoneyGreen", rgb_val(0xC0, 0xDC, 0xC0)},
+   {L"clSkyBlue", rgb_val(0xA6, 0xCA, 0xF0)},
+   {L"clCream",   rgb_val(0xFF, 0xFB, 0xF0)},
+   {L"clMedGray", rgb_val(0xA4, 0xA0, 0xA0)},
+   {L"clScrollBar",  SYSTEM_COLOR_FLAG | 0},
+   {L"clBackground", SYSTEM_COLOR_FLAG | 1},
+   {L"clActiveCaption", SYSTEM_COLOR_FLAG | 2},
+   {L"clInactiveCaption", SYSTEM_COLOR_FLAG | 3},
+   {L"clMenu",       SYSTEM_COLOR_FLAG | 4},
+   {L"clWindow",     SYSTEM_COLOR_FLAG | 5},
+   {L"clWindowFrame", SYSTEM_COLOR_FLAG | 6},
+   {L"clMenuText",   SYSTEM_COLOR_FLAG | 7},
+   {L"clWindowText", SYSTEM_COLOR_FLAG | 8},
+   {L"clCaptionText", SYSTEM_COLOR_FLAG | 9},
+   {L"clActiveBorder", SYSTEM_COLOR_FLAG | 10},
+   {L"clInactiveBorder", SYSTEM_COLOR_FLAG | 11},
+   {L"clAppWorkSpace", SYSTEM_COLOR_FLAG | 12},
+   {L"clHighlight",  SYSTEM_COLOR_FLAG | 13},
+   {L"clHighlightText", SYSTEM_COLOR_FLAG | 14},
+   {L"clBtnFace",    SYSTEM_COLOR_FLAG | 15},
+   {L"clBtnShadow",  SYSTEM_COLOR_FLAG | 16},
+   {L"clGrayText",   SYSTEM_COLOR_FLAG | 17},
+   {L"clBtnText",    SYSTEM_COLOR_FLAG | 18},
+   {L"clInactiveCaptionText", SYSTEM_COLOR_FLAG | 19},
+   {L"clBtnHighlight", SYSTEM_COLOR_FLAG | 20},
+   {L"cl3DDkShadow", SYSTEM_COLOR_FLAG | 21},
+   {L"cl3DLight",    SYSTEM_COLOR_FLAG | 22},
+   {L"clInfoText",   SYSTEM_COLOR_FLAG | 23},
+   {L"clInfoBk",     SYSTEM_COLOR_FLAG | 24},
+   {L"clHotLight",   SYSTEM_COLOR_FLAG | 26},
+   {L"clGradientActiveCaption", SYSTEM_COLOR_FLAG | 27},
+   {L"clGradientInactiveCaption", SYSTEM_COLOR_FLAG | 28},
+   {L"clMenuHighlight", SYSTEM_COLOR_FLAG | 29},
+   {L"clMenuBar",    SYSTEM_COLOR_FLAG | 30}
+};
+
+//  Claude: state names as they appear before the first '.' in a key; order matches skn_state_t
+static wchar_t const * const state_names[SKN_STATE_COUNT] = {
+   L"normal", L"disabled", L"hottrack", L"pushed", L"checked", L"checkedandhottrack"
+};
+
+//**********************************************************************************
+//  Claude: case-insensitive compare of two strings; true if they match
+//**********************************************************************************
+static bool iequals(std::wstring const &a, wchar_t const *b)
+{
+   size_t idx = 0 ;
+   for (; idx < a.size(); idx++) {
+      if (b[idx] == 0 || std::towlower(a[idx]) != std::towlower(b[idx])) {
+         return false ;
+      }
+   }
+   return b[idx] == 0 ;
+}
+
+//**********************************************************************************
+//  Claude: copy of s with spaces, tabs and CR removed from both ends
+//**********************************************************************************
+static std::wstring trim(std::wstring const &s)
+{
+   size_t first = s.find_first_not_of(L" \t\r");
+   if (first == std::wstring::npos) {
+      return L"" ;
+   }
+   size_t last = s.find_last_not_of(L" \t\r");
+   return s.substr(first, last - first + 1) ;
+}
+
+static std::wstring to_lower(std::wstring s)
+{
+   for (auto &ch : s) {
+      ch = static_cast<wchar_t>(std::towlower(ch));
+   }
+   return s ;
+}
+
+//**********************************************************************************
+//  Claude: convert text like "$00C0C0C0", "clBtnFace" or "clNone" to a skn_color.
+//  Returns false (and leaves 'out' unset) if the text is not a color we know.
+//  clNone and clDefault are valid, and also leave 'out' unset.
+//**********************************************************************************
+static bool parse_color(std::wstring const &text, skn_color &out)
+{
+   out = skn_color {} ;
+   if (text.empty()) {
+      return false ;
+   }
+
+   uint32_t value = 0 ;
+   if (text[0] == L'$') {
+      if (text.size() < 2 || text.size() > 9) {
+         return false ;
+      }
+      for (size_t idx = 1; idx < text.size(); idx++) {
+         wchar_t ch = text[idx] ;
+         uint32_t digit ;
+         if (ch >= L'0' && ch <= L'9') {
+            digit = static_cast<uint32_t>(ch - L'0') ;
+         }
+         else if (ch >= L'a' && ch <= L'f') {
+            digit = static_cast<uint32_t>(ch - L'a') + 10 ;
+         }
+         else if (ch >= L'A' && ch <= L'F') {
+            digit = static_cast<uint32_t>(ch - L'A') + 10 ;
+         }
+         else {
+            return false ;
+         }
+         value = (value << 4) | digit ;
+      }
+   }
+   else {
+      if (iequals(text, L"clNone") || iequals(text, L"clDefault")) {
+         return true ;
+      }
+      bool found = false ;
+      for (auto const &entry : color_names) {
+         if (iequals(text, entry.name)) {
+            value = entry.value ;
+            found = true ;
+            break ;
+         }
+      }
+      if (!found) {
+         return false ;
+      }
+   }
+
+   //  Claude: Delphi's own codes: $8000000F is a system color, $1FFFFFFF is clNone, $20000000 is clDefault
+   uint32_t top = value & 0xFF000000U ;
+   if (top == SYSTEM_COLOR_FLAG) {
+      uint32_t sys_idx = value & 0xFFU ;
+      if (sys_idx >= 31 || classic_colors[sys_idx] == NO_COLOR) {
+         return false ;
+      }
+      value = classic_colors[sys_idx] ;
+   }
+   else if (top == 0x1F000000U || top == 0x20000000U) {
+      return true ;
+   }
+   out.rgb = value & 0x00FFFFFFU ;
+   out.set = true ;
+   return true ;
+}
+
+static bool parse_int(std::wstring const &text, int &out)
+{
+   wchar_t *end = nullptr ;
+   long value = std::wcstol(text.c_str(), &end, 10);
+   if (text.empty() || *end != 0) {
+      return false ;
+   }
+   out = static_cast<int>(value) ;
+   return true ;
+}
+
+static void add_warning(skn_file &skn, int lineno, wchar_t const *msg, std::wstring const &detail)
+{
+   skn.warnings.push_back(L"line " + std::to_wstring(lineno) + L": " + msg + detail);
+}
+
+//**********************************************************************************
+//  Claude: parse "TYPE, color1, color2, color3, color4" into a skn_fill.
+//  A line may stop early; colors left off stay unset (same as clNone).
+//  Bad pieces are reported in skn.warnings and skipped.
+//**********************************************************************************
+static void parse_fill(skn_file &skn, int lineno, std::wstring const &value, skn_fill &fill)
+{
+   fill = skn_fill {} ;
+   size_t start = 0 ;
+   int field = 0 ;
+   while (start <= value.size() && field < 5) {
+      size_t comma = value.find(L',', start);
+      if (comma == std::wstring::npos) {
+         comma = value.size() ;
+      }
+      std::wstring piece = trim(value.substr(start, comma - start));
+      if (field == 0) {
+         if (!parse_int(piece, fill.type)) {
+            add_warning(skn, lineno, L"bad type number: ", piece);
+            return ;
+         }
+         fill.present = true ;
+      }
+      else if (!piece.empty() && !parse_color(piece, fill.color[static_cast<size_t>(field - 1)])) {
+         add_warning(skn, lineno, L"bad color: ", piece);
+      }
+      field++ ;
+      start = comma + 1 ;
+   }
+}
+
+//**********************************************************************************
+//  Claude: handle one "key=value" line inside a control section, like Normal.Body=...
+//  Keys we do not know are ignored without a warning.
+//**********************************************************************************
+static void parse_control_key(skn_file &skn, skn_section &sec, int lineno,
+                              std::wstring const &key, std::wstring const &value)
+{
+   size_t dot = key.find(L'.');
+   if (dot == std::wstring::npos) {
+      return ;
+   }
+   std::wstring state_name = key.substr(0, dot);
+   std::wstring field = key.substr(dot + 1);
+
+   int state = -1 ;
+   for (int idx = 0; idx < SKN_STATE_COUNT; idx++) {
+      if (iequals(state_name, state_names[idx])) {
+         state = idx ;
+         break ;
+      }
+   }
+   if (state < 0) {
+      return ;
+   }
+   skn_state_data &data = sec.state[static_cast<size_t>(state)] ;
+
+   if (iequals(field, L"body")) {
+      parse_fill(skn, lineno, value, data.body);
+   }
+   else if (iequals(field, L"borders")) {
+      parse_fill(skn, lineno, value, data.borders);
+   }
+   else if (iequals(field, L"textcolor")) {
+      if (!parse_color(value, data.text)) {
+         add_warning(skn, lineno, L"bad color: ", value);
+      }
+   }
+}
+
+//**********************************************************************************
+//  Claude: parse a color value from [Skin] or [CubicAdventurer]; warn if it is bad
+//**********************************************************************************
+static void parse_color_key(skn_file &skn, int lineno, std::wstring const &value, skn_color &target)
+{
+   if (!parse_color(value, target)) {
+      add_warning(skn, lineno, L"bad color: ", value);
+   }
+}
+
+enum section_kind_t {
+   SEC_NONE,   //  before the first [section]
+   SEC_SKIN,
+   SEC_CA,     //  [CubicAdventurer]
+   SEC_CONTROL
+};
+
+//**********************************************************************************
+//  Claude: main entry; goes through the text one line at a time.
+//  Lines starting with ';' or '#' are comments.  Section and key names are
+//  not case-sensitive.  Unknown keys and sections are kept or ignored, never an error.
+//**********************************************************************************
+void skn_parse_text(std::wstring const &text, skn_file &skn)
+{
+   section_kind_t kind = SEC_NONE ;
+   skn_section *current = nullptr ;
+   int lineno = 0 ;
+   size_t pos = 0 ;
+
+   while (pos < text.size()) {
+      size_t eol = text.find(L'\n', pos);
+      if (eol == std::wstring::npos) {
+         eol = text.size() ;
+      }
+      std::wstring line = trim(text.substr(pos, eol - pos));
+      pos = eol + 1 ;
+      lineno++ ;
+
+      if (line.empty() || line[0] == L';' || line[0] == L'#') {
+         continue ;
+      }
+
+      if (line[0] == L'[') {
+         size_t close = line.find(L']');
+         if (close == std::wstring::npos) {
+            add_warning(skn, lineno, L"section line has no ']': ", line);
+            kind = SEC_NONE ;
+            current = nullptr ;
+            continue ;
+         }
+         std::wstring sec_name = to_lower(trim(line.substr(1, close - 1)));
+         current = nullptr ;
+         if (sec_name == L"skin") {
+            kind = SEC_SKIN ;
+         }
+         else if (sec_name == L"cubicadventurer") {
+            kind = SEC_CA ;
+         }
+         else {
+            kind = SEC_CONTROL ;
+            current = &skn.sections[sec_name] ;
+         }
+         continue ;
+      }
+
+      size_t equals = line.find(L'=');
+      if (equals == std::wstring::npos) {
+         add_warning(skn, lineno, L"not a key=value line: ", line);
+         continue ;
+      }
+      std::wstring key = to_lower(trim(line.substr(0, equals)));
+      std::wstring value = trim(line.substr(equals + 1));
+
+      switch (kind) {
+      case SEC_SKIN:
+         skn.skin_values[key] = value ;
+         if (key == L"name") {
+            skn.name = value ;
+         }
+         else if (key == L"author") {
+            skn.author = value ;
+         }
+         else if (key == L"colorbtnface") {
+            parse_color_key(skn, lineno, value, skn.btn_face);
+         }
+         break ;
+
+      case SEC_CA:
+         if (key == L"windowcolor") {
+            parse_color_key(skn, lineno, value, skn.window_color);
+         }
+         else if (key == L"windowtextcolor") {
+            parse_color_key(skn, lineno, value, skn.window_text_color);
+         }
+         break ;
+
+      case SEC_CONTROL:
+         parse_control_key(skn, *current, lineno, key, value);
+         break ;
+
+      case SEC_NONE:
+      default:
+         add_warning(skn, lineno, L"key outside any section: ", key);
+         break ;
+      }
+   }
+}
+
+skn_section const *skn_find_section(skn_file const &skn, wchar_t const *name)
+{
+   auto found = skn.sections.find(to_lower(name));
+   if (found == skn.sections.end()) {
+      return nullptr ;
+   }
+   return &found->second ;
+}

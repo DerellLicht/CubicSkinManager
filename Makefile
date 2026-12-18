@@ -38,7 +38,7 @@ endif
 # This is required for *some* versions of makedepend
 IFLAGS += -DNOMAKEDEPEND
 
-CPPSRC=CubicSkinManager.cpp file_handler.cpp \
+CPPSRC=CubicSkinManager.cpp file_handler.cpp skn_parse.cpp skn_file.cpp \
 der_libs/conio_min.cpp \
 der_libs/common_funcs.cpp \
 der_libs/common_win.cpp \
@@ -111,7 +111,9 @@ CubicSkinManager.o: version.h
 CubicSkinManager.o: der_libs/common.h der_libs/conio_min.h CubicSkinManager.h
 CubicSkinManager.o: der_libs/qualify.h
 file_handler.o: der_libs/common.h der_libs/commonw.h der_libs/conio_min.h
-file_handler.o: CubicSkinManager.h
+file_handler.o: CubicSkinManager.h skn.h
+skn_parse.o: skn.h
+skn_file.o: der_libs/common.h skn.h
 der_libs/conio_min.o: der_libs/common.h der_libs/conio_min.h
 der_libs/common_funcs.o: der_libs/common.h
 der_libs/common_win.o: der_libs/common.h der_libs/commonw.h

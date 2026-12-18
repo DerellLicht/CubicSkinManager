@@ -121,7 +121,7 @@ exception to "never overwrite a `.skn`", so it writes only when asked.
 - Only the lines that change are touched; order, comments, spacing and line endings stay.
 - Running it twice changes nothing the second time.
 - The file is written under a temporary name, then renamed.
-- A fixed `.skn` is newer than its picture, so `-s` remakes the picture afterwards.
+- A fixed `.skn` is newer than its picture, so run `-s` afterwards (as a separate run) to remake it.
 
 **Open questions**
 1. Decided: `-x` = test run, reports what would change and writes nothing; `-xw` = does it.

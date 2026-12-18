@@ -82,11 +82,15 @@ version.h: CHANGELOG.md
 all: $(BIN)
 
 clean:
-	rm -f $(OBJS) *.exe *~ *.zip version.h
+	rm -f $(OBJS) *.exe *~ *.zip version.h $(BASE).md
 
-dist:
+# Claude: the zip holds the program, its README under the program's own name, and the changelog
+$(BASE).md: README.md
+	cp README.md $(BASE).md
+
+dist: $(BIN) $(BASE).md
 	rm -f *.zip
-	zip $(DIST_ZIP) $(BIN) Readme.md CHANGELOG.md
+	zip $(DIST_ZIP) $(BIN) $(BASE).md CHANGELOG.md
 
 wc:
 	wc -l $(CPPSRC)

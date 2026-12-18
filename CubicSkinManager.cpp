@@ -121,7 +121,7 @@ static void usage()
    console->dputsf(L"Optionally converts .3dc files to .skn files,\n");
    console->dputsf(L"then generates .png preview files from .skn files as required\n");
    console->dputsf(L"\n");
-   console->dputsf(L"Usage: CubicSkinManager [options]\n");
+   console->dputsf(L"Usage: CubicSkinManager [options] [folder]\n");
    console->dputsf(L"options:\n");
    console->dputsf(L"-p = Make each missing .png\n");
    console->dputsf(L"-s = also remakes pictures more than 2 seconds older than their .skn; (forces -p)\n");

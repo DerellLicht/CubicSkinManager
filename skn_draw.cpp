@@ -208,13 +208,13 @@ static int draw_item(canvas &cv, skn_file const &skn, wchar_t const *control, sk
    return box.w ;
 }
 
-//  Claude: the dotted drag handle at the left end of a bar: five 2x2 dots, ToolbarGrip
+//  Claude: the dotted drag handle at the left end of a bar: four 2x2 dots, ToolbarGrip
 //  colors 1 (dot) and 2 (its shadow, one pixel down and right)
 static void draw_grip(canvas &cv, skn_file const &skn, int x)
 {
    skn_resolved_body grip = skn_resolve_body(skn, L"ToolbarGrip", SKN_NORMAL) ;
-   int y = BAR_Y + (BAR_H - 17) / 2 ;
-   for (int idx = 0; idx < 5; idx++) {
+   int y = BAR_Y + (BAR_H - 13) / 2 ;
+   for (int idx = 0; idx < 4; idx++) {
       cv.fill_rect(rect_t {x + 1, y + 1, 2, 2}, grip.color[1]);
       cv.fill_rect(rect_t {x, y, 2, 2}, grip.color[0]);
       y += 4 ;

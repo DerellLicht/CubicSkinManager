@@ -40,7 +40,7 @@ IFLAGS += -DNOMAKEDEPEND
 
 CPPSRC=CubicSkinManager.cpp file_handler.cpp skn_parse.cpp skn_file.cpp \
 convert_3dc.cpp convert_folder.cpp \
-color_util.cpp skn_resolve.cpp skn_draw.cpp canvas_gdi.cpp png_save.cpp \
+color_util.cpp skn_resolve.cpp skn_draw.cpp canvas_gdi.cpp png_save.cpp skn_edit.cpp fix_folder.cpp \
 der_libs/conio_min.cpp \
 der_libs/common_funcs.cpp \
 der_libs/common_win.cpp \
@@ -111,7 +111,7 @@ CubicSkinManager.o: version.h
 # DO NOT DELETE
 
 CubicSkinManager.o: der_libs/common.h der_libs/conio_min.h CubicSkinManager.h
-CubicSkinManager.o: der_libs/qualify.h convert_3dc.h
+CubicSkinManager.o: der_libs/qualify.h convert_3dc.h fix_folder.h
 file_handler.o: der_libs/common.h der_libs/commonw.h der_libs/conio_min.h
 file_handler.o: CubicSkinManager.h skn.h skn_draw.h canvas_gdi.h png_save.h
 skn_parse.o: skn.h
@@ -122,6 +122,8 @@ skn_resolve.o: skn.h skn_resolve.h color_util.h
 skn_draw.o: skn.h skn_draw.h skn_resolve.h canvas.h color_util.h
 canvas_gdi.o: canvas_gdi.h canvas.h
 png_save.o: der_libs/common.h png_save.h canvas_gdi.h canvas.h
+skn_edit.o: skn_edit.h
+fix_folder.o: der_libs/common.h skn.h skn_edit.h fix_folder.h
 convert_folder.o: der_libs/common.h skn.h convert_3dc.h
 der_libs/conio_min.o: der_libs/common.h der_libs/conio_min.h
 der_libs/common_funcs.o: der_libs/common.h

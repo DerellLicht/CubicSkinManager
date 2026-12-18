@@ -13,6 +13,7 @@
 #include "conio_min.h"
 #include "CubicSkinManager.h"
 #include "convert_3dc.h"
+#include "fix_folder.h"
 #include "qualify.h"
 #include "version.h"
 
@@ -125,6 +126,9 @@ static void usage()
    console->dputsf(L"-p = Make each missing .png\n");
    console->dputsf(L"-s = also remakes pictures more than 2 seconds older than their .skn; (forces -p)\n");
    console->dputsf(L"-f = remakes all (forces -p, clears -s)\n");
+   console->dputsf(L"-x = test run of the fix: lists what would change in each existing .skn, writes nothing\n");
+   console->dputsf(L"-xw = fixes the existing .skn files (Windows color names, missing text colors,\n");
+   console->dputsf(L"      button mouse-over look, unreadable text); combine with -s to remake pictures\n");
    console->dputsf(L"-h = shows help (default, if no options specified)\n");
 
    console->dputsf(L"\n");
@@ -180,6 +184,8 @@ static std::wstring file_spec ;
 static bool gen_png_files = false ;       // -p
 static bool gen_stale_png_files = false ; // -s
 static bool gen_all_png_files = false ;   // -f
+static bool fix_skins = false ;           // -x or -xw
+static bool fix_write = false ;           // -xw
 
 int wmain(int argc, wchar_t * argv[])
 {
@@ -212,6 +218,13 @@ int wmain(int argc, wchar_t * argv[])
             gen_all_png_files = true ;
             break ;
             
+         case L'x':
+            fix_skins = true ;
+            if (p[1] == L'w') {
+               fix_write = true ;
+            }
+            break ;
+
          case L'h':
             usage() ;
             return 1;
@@ -224,7 +237,7 @@ int wmain(int argc, wchar_t * argv[])
       }
    }
    
-   if (!gen_png_files) {
+   if (!gen_png_files && !fix_skins) {
       usage();
       return 1 ;
    }
@@ -252,7 +265,7 @@ int wmain(int argc, wchar_t * argv[])
 
    //  Claude: step 1 of the spec: convert each .3dc / .3dl scheme in the folder that
    //  has no .skn yet.  An existing .skn is never replaced.
-   {
+   if (gen_png_files) {
       std::vector<std::wstring> notes ;
       convert_result cres = convert_schemes_in_folder(base_path, notes);
       for (auto const &note : notes) {
@@ -260,6 +273,29 @@ int wmain(int argc, wchar_t * argv[])
       }
       console->dputsf(_T("schemes: %u converted, %u already had a .skn, %u duplicates, %u failed\n"),
          cres.written, cres.skipped, cres.duplicates, cres.failed);
+   }
+
+   //  Claude: the fix switch (-x test run, -xw write) works on the .skn files already in the folder,
+   //  after any conversion and before the pictures, so -xw -s remakes the pictures it outdates.
+   if (fix_skins) {
+      std::vector<std::wstring> notes ;
+      fix_totals ftot = fix_skins_in_folder(base_path, fix_write, notes);
+      for (auto const &note : notes) {
+         console->dputsf(_T("%s\n"), note.c_str());
+      }
+      if (fix_write) {
+         console->dputsf(_T("skins: %u fixed, %u unchanged, %u skipped, %u failed\n"),
+            ftot.changed, ftot.unchanged, ftot.skipped, ftot.failed);
+      }
+      else {
+         console->dputsf(_T("skins: %u would be fixed (use -xw to do it), %u unchanged, %u skipped, %u failed\n"),
+            ftot.changed, ftot.unchanged, ftot.skipped, ftot.failed);
+      }
+   }
+
+   if (!gen_png_files) {
+      console->dputsf(L"\n");
+      return 0 ;
    }
 
    result = read_files(file_spec.c_str());

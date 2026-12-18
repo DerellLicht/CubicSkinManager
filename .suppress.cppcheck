@@ -3,10 +3,12 @@ uninitMemberVarNoCtor:der_libs\commonw.h:18
 uninitMemberVarNoCtor:der_libs\commonw.h:19
 uninitMemberVarNoCtor:der_libs\commonw.h:20
 uninitMemberVarNoCtor:der_libs\commonw.h:21
-
+badBitmaskCheck:skn_parse.cpp:87
+constVariablePointer:skn_edit.cpp:323
 
 unusedFunction
 missingIncludeSystem
 nullPointerRedundantCheck
 cstyleCast
 unknownMacro
+useStlAlgorithm

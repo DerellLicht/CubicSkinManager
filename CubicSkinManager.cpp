@@ -72,9 +72,9 @@ int read_files(TCHAR const *filespec)
    }
 
    //  loop on find_next
-   bool fn_okay = false ;
    bool done = false;
    while (!done) {
+      bool fn_okay ; 
       if ((fdata.dwFileAttributes & FILE_ATTRIBUTE_VOLID) != 0)
          fn_okay = false;
       else if ((fdata.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY)

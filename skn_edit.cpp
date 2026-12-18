@@ -398,7 +398,7 @@ std::string skin_text::skin_name()
 //  Windows would have supplied, so the old preview pictures stay valid.
 //**********************************************************************************
 struct text_component {
-   char const *name ;
+   char const *name {};
    std::vector<char const *> states ;
 };
 

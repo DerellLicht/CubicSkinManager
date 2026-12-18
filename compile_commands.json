@@ -2,11 +2,10 @@
  {
   "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
   "arguments": [
-   "d:/llvm/bin/i686-w64-mingw32-g++",
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
    "-Wall",
    "-O3",
    "-c",
-   "-Weffc++",
    "-Wno-write-strings",
    "-DUNICODE",
    "-D_UNICODE",
@@ -20,11 +19,10 @@
  {
   "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
   "arguments": [
-   "d:/llvm/bin/i686-w64-mingw32-g++",
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
    "-Wall",
    "-O3",
    "-c",
-   "-Weffc++",
    "-Wno-write-strings",
    "-DUNICODE",
    "-D_UNICODE",
@@ -38,11 +36,10 @@
  {
   "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
   "arguments": [
-   "d:/llvm/bin/i686-w64-mingw32-g++",
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
    "-Wall",
    "-O3",
    "-c",
-   "-Weffc++",
    "-Wno-write-strings",
    "-DUNICODE",
    "-D_UNICODE",
@@ -56,11 +53,10 @@
  {
   "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
   "arguments": [
-   "d:/llvm/bin/i686-w64-mingw32-g++",
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
    "-Wall",
    "-O3",
    "-c",
-   "-Weffc++",
    "-Wno-write-strings",
    "-DUNICODE",
    "-D_UNICODE",
@@ -74,11 +70,10 @@
  {
   "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
   "arguments": [
-   "d:/llvm/bin/i686-w64-mingw32-g++",
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
    "-Wall",
    "-O3",
    "-c",
-   "-Weffc++",
    "-Wno-write-strings",
    "-DUNICODE",
    "-D_UNICODE",
@@ -92,11 +87,10 @@
  {
   "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
   "arguments": [
-   "d:/llvm/bin/i686-w64-mingw32-g++",
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
    "-Wall",
    "-O3",
    "-c",
-   "-Weffc++",
    "-Wno-write-strings",
    "-DUNICODE",
    "-D_UNICODE",
@@ -106,5 +100,192 @@
    "der_libs/qualify.o"
   ],
   "file": "der_libs/qualify.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O3",
+   "-c",
+   "-Wno-write-strings",
+   "-DUNICODE",
+   "-D_UNICODE",
+   "-Ider_libs",
+   "skn_parse.cpp",
+   "-o",
+   "skn_parse.o"
+  ],
+  "file": "skn_parse.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O3",
+   "-c",
+   "-Wno-write-strings",
+   "-DUNICODE",
+   "-D_UNICODE",
+   "-Ider_libs",
+   "skn_file.cpp",
+   "-o",
+   "skn_file.o"
+  ],
+  "file": "skn_file.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O3",
+   "-c",
+   "-Wno-write-strings",
+   "-DUNICODE",
+   "-D_UNICODE",
+   "-Ider_libs",
+   "convert_3dc.cpp",
+   "-o",
+   "convert_3dc.o"
+  ],
+  "file": "convert_3dc.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O3",
+   "-c",
+   "-Wno-write-strings",
+   "-DUNICODE",
+   "-D_UNICODE",
+   "-Ider_libs",
+   "convert_folder.cpp",
+   "-o",
+   "convert_folder.o"
+  ],
+  "file": "convert_folder.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O3",
+   "-c",
+   "-Wno-write-strings",
+   "-DUNICODE",
+   "-D_UNICODE",
+   "-Ider_libs",
+   "color_util.cpp",
+   "-o",
+   "color_util.o"
+  ],
+  "file": "color_util.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O3",
+   "-c",
+   "-Wno-write-strings",
+   "-DUNICODE",
+   "-D_UNICODE",
+   "-Ider_libs",
+   "skn_resolve.cpp",
+   "-o",
+   "skn_resolve.o"
+  ],
+  "file": "skn_resolve.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O3",
+   "-c",
+   "-Wno-write-strings",
+   "-DUNICODE",
+   "-D_UNICODE",
+   "-Ider_libs",
+   "skn_draw.cpp",
+   "-o",
+   "skn_draw.o"
+  ],
+  "file": "skn_draw.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O3",
+   "-c",
+   "-Wno-write-strings",
+   "-DUNICODE",
+   "-D_UNICODE",
+   "-Ider_libs",
+   "canvas_gdi.cpp",
+   "-o",
+   "canvas_gdi.o"
+  ],
+  "file": "canvas_gdi.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O3",
+   "-c",
+   "-Wno-write-strings",
+   "-DUNICODE",
+   "-D_UNICODE",
+   "-Ider_libs",
+   "png_save.cpp",
+   "-o",
+   "png_save.o"
+  ],
+  "file": "png_save.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O3",
+   "-c",
+   "-Wno-write-strings",
+   "-DUNICODE",
+   "-D_UNICODE",
+   "-Ider_libs",
+   "skn_edit.cpp",
+   "-o",
+   "skn_edit.o"
+  ],
+  "file": "skn_edit.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O3",
+   "-c",
+   "-Wno-write-strings",
+   "-DUNICODE",
+   "-D_UNICODE",
+   "-Ider_libs",
+   "fix_folder.cpp",
+   "-o",
+   "fix_folder.o"
+  ],
+  "file": "fix_folder.cpp"
  }
-]
+]

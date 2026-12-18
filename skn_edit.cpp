@@ -549,7 +549,7 @@ static rgb_entry read_entry(bool present, std::string const &value)
       }
       pos = comma + 1 ;
    }
-   entry.type = parts[0].empty() ? 0 : static_cast<int>(strtol(parts[0].c_str(), nullptr, 10)) ;
+   entry.type = parts[0].empty() ? 0 : atoi(parts[0].c_str()) ;
    for (size_t idx = 1; idx < parts.size() && idx <= 4; idx++) {
       uint32_t color = 0 ;
       if (parse_color(parts[idx], color)) {

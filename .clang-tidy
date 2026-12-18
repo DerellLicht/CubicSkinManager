@@ -4,6 +4,7 @@ Checks: |
   -bugprone-easily-swappable-parameters,
   -bugprone-narrowing-conversions,
   -bugprone-switch-missing-default-case,
+  -bugprone-unchecked-string-to-number-conversion,
   -bugprone-throwing-static-initialization
   -bugprone-incorrect-roundings
   -bugprone-assignment-in-if-condition

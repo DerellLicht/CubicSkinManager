@@ -40,6 +40,7 @@ IFLAGS += -DNOMAKEDEPEND
 
 CPPSRC=CubicSkinManager.cpp file_handler.cpp skn_parse.cpp skn_file.cpp \
 convert_3dc.cpp convert_folder.cpp \
+color_util.cpp skn_resolve.cpp \
 der_libs/conio_min.cpp \
 der_libs/common_funcs.cpp \
 der_libs/common_win.cpp \
@@ -115,7 +116,9 @@ file_handler.o: der_libs/common.h der_libs/commonw.h der_libs/conio_min.h
 file_handler.o: CubicSkinManager.h skn.h
 skn_parse.o: skn.h
 skn_file.o: der_libs/common.h skn.h
-convert_3dc.o: skn.h convert_3dc.h
+convert_3dc.o: skn.h convert_3dc.h color_util.h
+color_util.o: color_util.h
+skn_resolve.o: skn.h skn_resolve.h color_util.h
 convert_folder.o: der_libs/common.h skn.h convert_3dc.h
 der_libs/conio_min.o: der_libs/common.h der_libs/conio_min.h
 der_libs/common_funcs.o: der_libs/common.h

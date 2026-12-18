@@ -13,6 +13,7 @@
 #include <cwctype>
 #include <map>
 
+#include "color_util.h"
 #include "skn.h"
 #include "convert_3dc.h"
 
@@ -204,11 +205,6 @@ static std::vector<std::wstring> split_lines(std::wstring const &text)
 
 // --- colors ---------------------------------------------------------------------
 
-static uint32_t color_ref(int r, int g, int b)
-{
-   return (static_cast<uint32_t>(b) << 16) | (static_cast<uint32_t>(g) << 8) | static_cast<uint32_t>(r) ;
-}
-
 //  Claude: "$00BBGGRR", or "clNone"
 static std::wstring delphi_color(int64_t c)
 {
@@ -236,29 +232,9 @@ static uint32_t blend(uint32_t target, uint32_t base, int percent)
    return color_ref(part[0], part[1], part[2]) ;
 }
 
-static double lin_channel(int v)
-{
-   double x = v / 255.0 ;
-   if (x <= 0.03928) {
-      return x / 12.92 ;
-   }
-   return std::pow((x + 0.055) / 1.055, 2.4) ;
-}
-
-//  WCAG relative luminance of a color, 0 (black) to 1 (white)
-static double luminance(uint32_t c)
-{
-   return 0.2126 * lin_channel(static_cast<int>(c & 0xFFU)) +
-          0.7152 * lin_channel(static_cast<int>((c >> 8) & 0xFFU)) +
-          0.0722 * lin_channel(static_cast<int>((c >> 16) & 0xFFU)) ;
-}
-
-//  WCAG contrast ratio, 1 (none) to 21 (black on white)
 static double contrast(uint32_t a, uint32_t b)
 {
-   double la = luminance(a) ;
-   double lb = luminance(b) ;
-   return (std::max(la, lb) + 0.05) / (std::min(la, lb) + 0.05) ;
+   return color_contrast(a, b);
 }
 
 //  fill if text can be read on it, else fallback

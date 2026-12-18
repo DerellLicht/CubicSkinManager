@@ -128,7 +128,7 @@ static void usage()
    console->dputsf(L"-f = remakes all (forces -p, clears -s)\n");
    console->dputsf(L"-x = test run of the fix: lists what would change in each existing .skn, writes nothing\n");
    console->dputsf(L"-xw = fixes the existing .skn files (Windows color names, missing text colors,\n");
-   console->dputsf(L"      button mouse-over look); run it alone, then run -s to remake the pictures\n");
+   console->dputsf(L"      button mouse-over look); runs alone (-p, -s, -f are ignored); run -s afterwards to remake pictures\n");
    console->dputsf(L"-h = shows help (default, if no options specified)\n");
 
    console->dputsf(L"\n");
@@ -237,11 +237,12 @@ int wmain(int argc, wchar_t * argv[])
       }
    }
    
-   //  Claude: the fix runs alone. -s judges a picture by the age of its skin (2 second margin),
-   //  which would be unreliable right after the fix has rewritten the skins.
-   if (fix_skins && gen_png_files) {
-      console->dputsf(L"-x / -xw cannot be combined with -p, -s or -f; run the fix first, then -s\n");
-      return 1 ;
+   //  Claude: the fix runs alone: -x / -xw switch off -p, -s and -f. -s judges a picture by the age
+   //  of its skin (2 second margin), which would be unreliable right after the fix rewrites skins.
+   if (fix_skins) {
+      gen_png_files = false ;
+      gen_stale_png_files = false ;
+      gen_all_png_files = false ;
    }
    if (!gen_png_files && !fix_skins) {
       usage();
@@ -282,7 +283,7 @@ int wmain(int argc, wchar_t * argv[])
    }
 
    //  Claude: the fix switch (-x test run, -xw write) works on the .skn files already in the folder.
-   //  It never runs together with the conversion or the pictures (checked above).
+   //  It never runs together with the conversion or the pictures (switched off above).
    if (fix_skins) {
       std::vector<std::wstring> notes ;
       fix_totals ftot = fix_skins_in_folder(base_path, fix_write, notes);

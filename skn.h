@@ -71,6 +71,12 @@ void skn_parse_text(std::wstring const &text, skn_file &skn);
 //  skn_parse.cpp: find a control section by name (any case); null if the file has none.
 skn_section const *skn_find_section(skn_file const &skn, wchar_t const *name);
 
+//  skn_file.cpp: read a whole file as bytes. Returns false, with a message in errmsg, on failure.
+bool skn_read_bytes(wchar_t const *path, std::vector<char> &raw, std::wstring &errmsg);
+
+//  skn_file.cpp: bytes to text: UTF-16 (with BOM), UTF-8 (BOM or not), else the ANSI code page
+std::wstring skn_decode_text(std::vector<char> const &raw);
+
 //  skn_file.cpp: read and decode a .skn file from disk, then parse it.
 //  Returns false, with a message in errmsg, if the file cannot be read.
 bool skn_read_file(wchar_t const *path, skn_file &skn, std::wstring &errmsg);

@@ -19,7 +19,7 @@ static ULONGLONG const MAX_SKN_SIZE = 4ULL * 1024 * 1024 ;
 //  Handles UTF-16 (with BOM), UTF-8 (BOM or not) and, if the bytes are not valid
 //  UTF-8, the system ANSI code page.
 //**********************************************************************************
-static std::wstring decode_text(std::vector<char> const &raw)
+std::wstring skn_decode_text(std::vector<char> const &raw)
 {
    size_t len = raw.size() ;
    if (len == 0) {
@@ -60,11 +60,10 @@ static std::wstring decode_text(std::vector<char> const &raw)
 }
 
 //**********************************************************************************
-//  Claude: read a .skn file and parse it into 'skn'.
+//  Claude: read a whole file into 'raw'.
 //  Returns false, with the reason in errmsg, if the file cannot be opened or read.
-//  Problems *inside* a readable file are not errors; they go to skn.warnings.
 //**********************************************************************************
-bool skn_read_file(wchar_t const *path, skn_file &skn, std::wstring &errmsg)
+bool skn_read_bytes(wchar_t const *path, std::vector<char> &raw, std::wstring &errmsg)
 {
    HANDLE hfile = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, nullptr,
                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -80,12 +79,12 @@ bool skn_read_file(wchar_t const *path, skn_file &skn, std::wstring &errmsg)
       return false ;
    }
    if (static_cast<ULONGLONG>(fsize.QuadPart) > MAX_SKN_SIZE) {
-      errmsg = L"file is too large for a skin file" ;
+      errmsg = L"file is too large for a skin or scheme file" ;
       CloseHandle(hfile);
       return false ;
    }
 
-   std::vector<char> raw(static_cast<size_t>(fsize.QuadPart));
+   raw.assign(static_cast<size_t>(fsize.QuadPart), 0);
    DWORD got = 0 ;
    if (!raw.empty()) {
       if (ReadFile(hfile, raw.data(), static_cast<DWORD>(raw.size()), &got, nullptr) == 0) {
@@ -96,8 +95,21 @@ bool skn_read_file(wchar_t const *path, skn_file &skn, std::wstring &errmsg)
       raw.resize(got);
    }
    CloseHandle(hfile);
+   return true ;
+}
 
+//**********************************************************************************
+//  Claude: read a .skn file and parse it into 'skn'.
+//  Returns false, with the reason in errmsg, if the file cannot be opened or read.
+//  Problems *inside* a readable file are not errors; they go to skn.warnings.
+//**********************************************************************************
+bool skn_read_file(wchar_t const *path, skn_file &skn, std::wstring &errmsg)
+{
+   std::vector<char> raw ;
+   if (!skn_read_bytes(path, raw, errmsg)) {
+      return false ;
+   }
    skn = skn_file {} ;
-   skn_parse_text(decode_text(raw), skn);
+   skn_parse_text(skn_decode_text(raw), skn);
    return true ;
 }

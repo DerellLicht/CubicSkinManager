@@ -12,6 +12,7 @@
 #include "common.h"
 #include "conio_min.h"
 #include "CubicSkinManager.h"
+#include "convert_3dc.h"
 #include "qualify.h"
 #include "version.h"
 
@@ -252,6 +253,18 @@ int wmain(int argc, wchar_t * argv[])
    }
    base_len = _tcslen(base_path) ;
    // printf("base path: %s\n", base_path);
+
+   //  Claude: step 1 of the spec: convert each .3dc / .3dl scheme in the folder that
+   //  has no .skn yet.  An existing .skn is never replaced.
+   {
+      std::vector<std::wstring> notes ;
+      convert_result cres = convert_schemes_in_folder(base_path, notes);
+      for (auto const &note : notes) {
+         console->dputsf(_T("%s\n"), note.c_str());
+      }
+      console->dputsf(_T("schemes: %u converted, %u already had a .skn, %u duplicates, %u failed\n"),
+         cres.written, cres.skipped, cres.duplicates, cres.failed);
+   }
 
    result = read_files(file_spec.c_str());
    if (result < 0) {

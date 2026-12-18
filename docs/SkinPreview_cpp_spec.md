@@ -124,7 +124,8 @@ exception to "never overwrite a `.skn`", so it writes only when asked.
 - A fixed `.skn` is newer than its picture, so `-s` remakes the picture afterwards.
 
 **Open questions**
-1. Switch names: `-x` = report what would change (nothing written), `-w` = write it?
+1. Decided: `-x` = test run, reports what would change and writes nothing; `-xw` = does it.
+   (`-w` is not a switch of its own; it only means something after `-x`.)
 2. Keep a backup of each changed skin (`Name.skn.bak`), or rely on your own copies?
 3. Skins from the converter have 269 of the 332 lines a skin can hold (states no control uses are
    left out, as in the Delphi tool). Should the fix add the others, or is that never needed?

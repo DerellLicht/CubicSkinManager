@@ -135,7 +135,7 @@ exception to "never overwrite a `.skn`", so it writes only when asked.
 ## Future plans
 Possibly a switch that builds a contact sheet of a folder.
 
-1. **CubicAdventurer:** open an Issue so CA uses the same color rules and takes all its colors from
-   the theme. A raw Windows color is used only where no fallback has been agreed. Goal: the picture
-   shows what the user will see. The built-in default skins are excluded.
+1. **CubicAdventurer:** dropped (2026-12-18). No Issue is needed: all current skins are complete, and
+   the fix switch repairs any outside skin that is not. A draft is kept in `docs/CA_issue_skin_colors.md`,
+   marked shelved. The built-in default skins are excluded.
 2. **Fix switch:** see "Fix switch" above.

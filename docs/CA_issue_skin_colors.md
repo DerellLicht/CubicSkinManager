@@ -1,3 +1,8 @@
+SHELVED 2026-12-18, not filed. All current skins are complete, so CA never has to fill in a missing
+color from Windows; the fix switch (-xw) repairs any outside skin that is not. The claim below that CA
+itself reads Windows colors was never checked in CA code (the brown panel came from the Delphi
+SkinPreview tool). Revive only if a skin without complete colors causes a real problem in CA.
+
 Title: Skins should not depend on the user's Windows colors
 
 **Problem**

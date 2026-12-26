@@ -5,8 +5,6 @@
 //  Written by:  Derell Licht
 //****************************************************************************
 
-static char const * const Version = "Cubic Skin Manager, Version 1.00" ;
-
 #include <windows.h>
 #include <string>
 #include <time.h>
@@ -14,7 +12,12 @@ static char const * const Version = "Cubic Skin Manager, Version 1.00" ;
 
 #include "resource.h"
 #include "common.h"
+#include "CubicSkinManager.h"
+#include "version.h"
 #include "statbar.h"
+
+// static char const * const Version = "Cubic Skin Manager, Version 1.00" ;
+static TCHAR const * const Version = "Cubic Skin Manager, Version " VER_NUMBER ;   //lint !e707
 
 //****************************************************************************
 HINSTANCE g_hinst = 0;
@@ -70,7 +73,6 @@ static LRESULT CALLBACK TermProc (HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lP
 #define  SKIN_HEIGHT    372      
       SetWindowPos(hwndGFrameSrc , NULL, 0, 0, SKIN_WIDTH, SKIN_HEIGHT, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
       SetWindowPos(hwndGFrameDest, NULL, 0, 0, SKIN_WIDTH, SKIN_HEIGHT, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
-      
 
       return true;
 
@@ -82,6 +84,13 @@ static LRESULT CALLBACK TermProc (HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lP
       switch (cmd) {
       case BN_CLICKED:
          switch(target) {
+         case IDB_READ_SKINS:
+            break;
+         
+         case IDB_ABOUT:
+            CmdAbout(hwnd);
+            break;
+         
          case IDB_CLOSE:
             PostMessage(hwnd, WM_CLOSE, 0, 0);
             break;

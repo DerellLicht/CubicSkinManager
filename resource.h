@@ -16,14 +16,21 @@
 //    
 //***********************************************************************
 
-#define  IDC_STATIC              (-1)
+#define  IDC_STATIC           (-1)
 
 #define  LCDTICO              300
-#define  IDD_MAIN_DIALOG      302
+#define  IDD_MAIN_DIALOG      301
+#define  IDD_ABOUT            302
 
-#define  IDB_HELP            1000
-#define  IDB_ABOUT           1001
-#define  IDB_CLOSE           1002
+#define  IDB_HELP            1001
+#define  IDB_ABOUT           1002
+#define  IDB_CLOSE           1003
+#define  IDB_READ_SKINS      1004
 
 #define  IDC_GFRAME_SRC      1030
 #define  IDC_GFRAME_DEST     1031
+
+#define  IDC_VERNUM          2000
+#define  IDC_WEBLINK         2001
+#define  IDC_WEBLINK2        2002
+

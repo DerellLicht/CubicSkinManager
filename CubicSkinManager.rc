@@ -1,0 +1,46 @@
+//  Claude 08/17/26 - notes on creating drawing frames
+//  use plain static, not SS_BLACKFRAME -- 
+//  we draw the frame's fill, border, and content ourselves,
+//  so this control only needs to reserve screen space and
+//  give us an hwnd/HDC to draw into. SS_LEFT with no text draws nothing on
+//  its own, so there's no risk of its own painting fighting with ours.
+//
+//  WS_EX_CLIENTEDGE (trailing exstyle param below) adds a decorative
+//  sunken 3D edge, drawn by Windows itself as part of this window's
+//  non-client area (WM_NCPAINT, not our own WM_PAINT -- doesn't interact
+//  with the subclassing in GFrameSubclassProc at all). GetClientRect()
+//  automatically excludes it, same as it already does for the thick-frame
+//  border and caption on hwndMain, so cxGFrame/cyGFrame need no changes --
+//  and it resizes for free since it's just one property of the same
+//  window resize_gframe() already tracks, not a second window to keep in sync. 
+//  Rejected the separate-IDC_GBORDER-control idea below for exactly that reason.
+// LTEXT           " ",           IDC_GBORDER, 2, 1, 200, 200, 0, WS_EX_CLIENTEDGE
+// CONTROL         "",            IDC_GFRAME, "Static", SS_LEFT,  4, 20, 342, 200, WS_EX_CLIENTEDGE
+
+
+#include <windows.h>
+#include "resource.h"
+
+LCDTICO       ICON    "skin_editor.ico"
+
+//*******************************************************************
+//  main program dialog
+//*******************************************************************
+#define  FRAME_DX    200
+#define  FRAME_DY    200
+#define  BTN_OFFSET  250
+
+IDD_MAIN_DIALOG DIALOG DISCARDABLE  300, 200, 450, 300
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "Cubic Skin Manager"
+FONT 10, "Times New Roman"
+BEGIN
+   PUSHBUTTON  "Help",  IDB_HELP,  BTN_OFFSET    , 18,  40,  16
+   PUSHBUTTON  "About", IDB_ABOUT, BTN_OFFSET+ 45, 18,  40,  16
+   PUSHBUTTON  "Close", IDB_CLOSE, BTN_OFFSET+ 90, 18,  40,  16
+
+   CONTROL         "",  IDC_GFRAME_SRC,  "Static", SS_LEFT,  4,             50, FRAME_DX, FRAME_DY, WS_EX_CLIENTEDGE
+   CONTROL         "",  IDC_GFRAME_DEST, "Static", SS_LEFT,  4+FRAME_DX+20, 50, FRAME_DX, FRAME_DY, WS_EX_CLIENTEDGE
+
+END
+

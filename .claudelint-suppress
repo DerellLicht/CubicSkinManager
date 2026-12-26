@@ -5,3 +5,8 @@
 # Example (uncomment and edit to suppress a real finding):
 # der_libs/common.h:101  # SomeStruct::some_field
 
+D:\SourceCode\Git\CubicSkinManager\CubicSkinManager.h:11  # unused field 'ffdata::attrib'
+D:\SourceCode\Git\CubicSkinManager\CubicSkinManager.h:12  # unused field 'ffdata::ft'
+D:\SourceCode\Git\CubicSkinManager\CubicSkinManager.h:13  # unused field 'ffdata::fsize'
+D:\SourceCode\Git\CubicSkinManager\CubicSkinManager.h:14  # unused field 'ffdata::filename'
+D:\SourceCode\Git\CubicSkinManager\CubicSkinManager.h:15  # unused field 'ffdata::dirflag'

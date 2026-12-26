@@ -78,5 +78,53 @@
    "der_libs/winmsgs.o"
   ],
   "file": "der_libs/winmsgs.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O2",
+   "-c",
+   "-Wno-write-strings",
+   "-Weffc++",
+   "-Ider_libs",
+   "about.cpp",
+   "-o",
+   "about.o"
+  ],
+  "file": "about.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O2",
+   "-c",
+   "-Wno-write-strings",
+   "-Weffc++",
+   "-Ider_libs",
+   "read_skin_files.cpp",
+   "-o",
+   "read_skin_files.o"
+  ],
+  "file": "read_skin_files.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O2",
+   "-c",
+   "-Wno-write-strings",
+   "-Weffc++",
+   "-Ider_libs",
+   "der_libs/hyperlinks.cpp",
+   "-o",
+   "der_libs/hyperlinks.o"
+  ],
+  "file": "der_libs/hyperlinks.cpp"
  }
 ]

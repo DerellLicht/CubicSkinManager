@@ -26,7 +26,7 @@ endif
 CFLAGS += -Ider_libs
 IFLAGS += -Ider_libs
 
-CSRC+=CubicSkinManager.cpp about.cpp \
+CSRC+=CubicSkinManager.cpp about.cpp read_skin_files.cpp \
 der_libs/common_funcs.cpp \
 der_libs/common_win.cpp \
 der_libs/hyperlinks.cpp \
@@ -107,8 +107,10 @@ CubicSkinManager.o: version.h
 
 # DO NOT DELETE
 
-CubicSkinManager.o: resource.h der_libs/common.h der_libs/statbar.h
-about.o: resource.h der_libs/hyperlinks.h
+CubicSkinManager.o: resource.h der_libs/common.h CubicSkinManager.h version.h
+CubicSkinManager.o: der_libs/statbar.h
+about.o: resource.h version.h der_libs/hyperlinks.h
+read_skin_files.o: resource.h der_libs/common.h CubicSkinManager.h
 der_libs/common_funcs.o: der_libs/common.h
 der_libs/common_win.o: der_libs/common.h der_libs/commonw.h
 der_libs/hyperlinks.o: der_libs/iface_32_64.h der_libs/hyperlinks.h

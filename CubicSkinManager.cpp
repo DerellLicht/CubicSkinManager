@@ -31,6 +31,18 @@ static HWND hwndGFrameDest = nullptr ;
 // HWND hwndStatusBar ;
 static CStatusBar *MainStatusBar = NULL;
 
+//*******************************************************************
+void status_message(char *msgstr)
+{
+   MainStatusBar->show_message(msgstr);
+}
+
+//*******************************************************************
+void status_message(uint idx, char *msgstr)
+{
+   MainStatusBar->show_message(idx, msgstr);
+}
+
 //***********************************************************************
 static LRESULT CALLBACK TermProc (HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
 {
@@ -84,16 +96,24 @@ static LRESULT CALLBACK TermProc (HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lP
       switch (cmd) {
       case BN_CLICKED:
          switch(target) {
-         case IDB_READ_SKINS:
-            break;
+         case IDC_BROWSE_SKINS:
+            browse_for_skin_path();
+            break ;
          
+         case IDB_READ_SKINS:
+            read_skin_files();
+            break ;
+            
          case IDB_ABOUT:
             CmdAbout(hwnd);
-            break;
+            break ;
          
          case IDB_CLOSE:
             PostMessage(hwnd, WM_CLOSE, 0, 0);
             break;
+            
+         default:
+            return false;
          } //lint !e744  switch target
          return true;
       } //lint !e744  switch cmd

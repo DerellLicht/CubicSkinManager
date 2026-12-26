@@ -36,10 +36,14 @@ STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU | WS_MINIM
 CAPTION "Cubic Skin Manager"
 FONT 10, "Times New Roman"
 BEGIN
-   PUSHBUTTON  "About",      IDB_ABOUT, BTN_OFFSET+ 45, 18,  40,  16
-   PUSHBUTTON  "Help",       IDB_HELP,  BTN_OFFSET    , 18,  40,  16
-   PUSHBUTTON  "Close",      IDB_CLOSE, BTN_OFFSET+ 90, 18,  40,  16
-   PUSHBUTTON  "Read Skins", IDB_READ_SKINS,        20, 18,  60,  16
+   PUSHBUTTON  "About",      IDB_ABOUT,                BTN_OFFSET+ 45, 10,  40,  16
+   PUSHBUTTON  "Help",       IDB_HELP,                 BTN_OFFSET    , 10,  40,  16
+   PUSHBUTTON  "Close",      IDB_CLOSE,                BTN_OFFSET+ 90, 10,  40,  16
+   PUSHBUTTON  "Read Skins", IDB_READ_SKINS,                       20, 10,  60,  16
+
+   LTEXT           "Read theme (.skn) files: ", IDS_READ_SKIN,      5, 30, 75, 10,SS_NOTIFY
+   EDITTEXT                                     IDC_READ_SKIN,     81, 30,205, 10,SS_NOTIFY | ES_READONLY
+   PUSHBUTTON      "Browse",                    IDC_BROWSE_SKINS, 290, 30, 30, 10
 
    CONTROL         "",  IDC_GFRAME_SRC,  "Static", SS_LEFT,  4,             50, FRAME_DX, FRAME_DY, WS_EX_CLIENTEDGE
    CONTROL         "",  IDC_GFRAME_DEST, "Static", SS_LEFT,  4+FRAME_DX+20, 50, FRAME_DX, FRAME_DY, WS_EX_CLIENTEDGE
@@ -49,7 +53,7 @@ END
 //*******************************************************************
 IDD_ABOUT DIALOG DISCARDABLE  200, 200, 200, 90
 // STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
-CAPTION "About DerBar"
+CAPTION "About Cubic Skin Manager"
 // FONT 8, "MS Sans Serif"
 FONT 10, "Times New Roman"
 BEGIN

@@ -26,6 +26,9 @@
 #define  IDB_ABOUT           1002
 #define  IDB_CLOSE           1003
 #define  IDB_READ_SKINS      1004
+#define  IDS_READ_SKIN       1005
+#define  IDC_READ_SKIN       1006
+#define  IDC_BROWSE_SKINS    1007
 
 #define  IDC_GFRAME_SRC      1030
 #define  IDC_GFRAME_DEST     1031

@@ -16,7 +16,7 @@ CFLAGS=-Wall -O2 -c
 LFLAGS=-s -mwindows 
 endif
 CFLAGS += -Wno-write-strings
-CFLAGS += -Wno-stringop-truncation
+#CFLAGS += -Wno-stringop-truncation
 CFLAGS += -Weffc++
 
 ifeq ($(USE_WINMSGS),YES)

@@ -1,0 +1,82 @@
+[
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O2",
+   "-c",
+   "-Wno-write-strings",
+   "-Weffc++",
+   "-Ider_libs",
+   "CubicSkinManager.cpp",
+   "-o",
+   "CubicSkinManager.o"
+  ],
+  "file": "CubicSkinManager.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O2",
+   "-c",
+   "-Wno-write-strings",
+   "-Weffc++",
+   "-Ider_libs",
+   "der_libs/common_funcs.cpp",
+   "-o",
+   "der_libs/common_funcs.o"
+  ],
+  "file": "der_libs/common_funcs.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O2",
+   "-c",
+   "-Wno-write-strings",
+   "-Weffc++",
+   "-Ider_libs",
+   "der_libs/common_win.cpp",
+   "-o",
+   "der_libs/common_win.o"
+  ],
+  "file": "der_libs/common_win.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O2",
+   "-c",
+   "-Wno-write-strings",
+   "-Weffc++",
+   "-Ider_libs",
+   "der_libs/statbar.cpp",
+   "-o",
+   "der_libs/statbar.o"
+  ],
+  "file": "der_libs/statbar.cpp"
+ },
+ {
+  "directory": "D:\\SourceCode\\Git\\CubicSkinManager",
+  "arguments": [
+   "d:/llvm/bin/i686-w64-mingw32-clang++",
+   "-Wall",
+   "-O2",
+   "-c",
+   "-Wno-write-strings",
+   "-Weffc++",
+   "-Ider_libs",
+   "der_libs/winmsgs.cpp",
+   "-o",
+   "der_libs/winmsgs.o"
+  ],
+  "file": "der_libs/winmsgs.cpp"
+ }
+]
